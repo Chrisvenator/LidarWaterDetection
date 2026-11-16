@@ -1,0 +1,202 @@
+{
+  "site_profiles": {
+    "pielach": {
+      "n_points": 234024,
+      "water_level_z": 260.2877497673043,
+      "z_shift_m": -0.0022502326957010155,
+      "reflectance_shift_db": -0.0012798309326171875,
+      "grid_origin": "first_sample",
+      "first_bin_energy_fraction": 1.0,
+      "energy_concentration_gate": 0.8450831770896912,
+      "full_record": false,
+      "canopy_fraction_above_probe": 0.4605254161966294,
+      "canopy_expected": true,
+      "reflectance_p5_db": -28.639999389648438,
+      "reflectance_p50_db": -22.34000015258789,
+      "reflectance_p95_db": -12.34000015258789,
+      "bootstrap_method": "sheet",
+      "n_scalar": 12,
+      "fallback_tol_m": 1.0,
+      "bed_reconstruction": true,
+      "noise_gate": false
+    },
+    "inn": {
+      "n_points": 230559,
+      "water_level_z": 380.76251196861347,
+      "z_shift_m": 120.47251196861345,
+      "reflectance_shift_db": 14.069999992847443,
+      "grid_origin": "first_return",
+      "first_bin_energy_fraction": 0.07952001706964196,
+      "energy_concentration_gate": 0.29392457008361816,
+      "full_record": true,
+      "canopy_fraction_above_probe": 0.01284703698402578,
+      "canopy_expected": true,
+      "reflectance_p5_db": -17.049999237060547,
+      "reflectance_p50_db": -4.71999979019165,
+      "reflectance_p95_db": 5.630000114440918,
+      "bootstrap_method": "sheet",
+      "n_scalar": 12,
+      "fallback_tol_m": 1.0,
+      "bed_reconstruction": false,
+      "noise_gate": true
+    }
+  },
+  "energy_capture": {
+    "pielach": {
+      "n_probe": 2000,
+      "median": {
+        "first_sample_raw": 1.0,
+        "first_return_raw": 0.9915813207626343,
+        "first_sample_above_floor": 1.0,
+        "first_return_above_floor": 0.9946127831935883,
+        "n_samples": 42.0,
+        "first_return_si": 1.0,
+        "record_span_si": 85.0,
+        "noise_floor_adc": 35.0
+      }
+    },
+    "inn": {
+      "n_probe": 2000,
+      "median": {
+        "first_sample_raw": 0.07952001690864563,
+        "first_return_raw": 0.8709765672683716,
+        "first_sample_above_floor": 0.015771646983921528,
+        "first_return_above_floor": 0.97508105635643,
+        "n_samples": 410.5,
+        "first_return_si": 535.0,
+        "record_span_si": 699.0,
+        "noise_floor_adc": 27.0
+      }
+    }
+  },
+  "energy_gate": [
+    {
+      "site": "pielach",
+      "derived_gate": 0.8450831770896912,
+      "cache_pass_pielach_gate": 0.4856638635353639,
+      "cache_pass_derived_gate": 0.49094964619013437,
+      "probe_pass_pielach_gate": 0.48,
+      "probe_pass_derived_gate": 0.4855,
+      "cache_max": 1.0,
+      "cache_median": 0.8371740579605103,
+      "median_active_bins": 41.0
+    },
+    {
+      "site": "inn",
+      "derived_gate": 0.29392457008361816,
+      "cache_pass_pielach_gate": 0.03637680593687516,
+      "cache_pass_derived_gate": 0.569737030434726,
+      "probe_pass_pielach_gate": 0.008,
+      "probe_pass_derived_gate": 0.4855,
+      "cache_max": 1.0,
+      "cache_median": 0.3012586832046509,
+      "median_active_bins": 150.0
+    }
+  ],
+  "ransac_candidates_inn": {
+    "fit": "inn_unified_seed42_rep0",
+    "pielach_gate_0.85": 2174,
+    "derived_gate": 19253
+  },
+  "noise_pedestal_inn": {
+    "n_probe": 20000,
+    "ungated": {
+      "n_gaps": 4.844861008674069,
+      "n_clusters": 4.844861074754667,
+      "energy_ratio_late": 3.0271943390700615,
+      "active_bins_ratio": 6.422538757324219
+    },
+    "occupied_bins_share_ungated": 0.7588844895362854,
+    "gated": {
+      "n_gaps": -0.8056707635976524,
+      "n_clusters": -0.8056706975170546,
+      "energy_ratio_late": 0.6642098139504741,
+      "active_bins_ratio": 5.110996723175049
+    },
+    "occupied_bins_share_gated": 0.6466252207756042
+  },
+  "shipped_model_on_inn": {
+    "artifact": {
+      "wcn_water_share": 0.9755290402890366,
+      "xgb_water_share": 0.3937864060826079,
+      "head_agreement": 0.3978547790370361,
+      "ransac_candidates_pielach_gate": 1004,
+      "ransac_candidates_derived_gate": 20506,
+      "bed_reconstruction_share_if_forced": 0.09194609622699612
+    },
+    "site": {
+      "wcn_water_share": 0.6831093125837638,
+      "xgb_water_share": 0.1097549867929684,
+      "head_agreement": 0.4248847366617655,
+      "ransac_candidates_pielach_gate": 62,
+      "ransac_candidates_derived_gate": 13819,
+      "bed_reconstruction_share_if_forced": 0.17791107699113892
+    }
+  },
+  "invented_bed_inn": {
+    "fit": "inn_unified_seed42_rep0",
+    "enabled_by_derivation": false,
+    "share_of_cloud_if_forced": 0.008132408624256697
+  },
+  "reflectance_splits_inn": {
+    "otsu_all_points_db": -7.052550315856934,
+    "otsu_all_points_on_65": {
+      "balanced_accuracy": 0.6101532567049808,
+      "water_recall": 0.27586206896551724,
+      "land_recall": 0.9444444444444444
+    },
+    "otsu_surface_layers_db": -0.2244002532958973,
+    "surface_bootstrap_on_65": {
+      "balanced_accuracy": 0.9722222222222222,
+      "water_recall": 1.0,
+      "land_recall": 0.9444444444444444
+    },
+    "coherent_sheet_alone_on_65": {
+      "balanced_accuracy": 0.6944444444444444,
+      "water_recall": 1.0,
+      "land_recall": 0.3888888888888889
+    },
+    "planarity_mean_on_65": {
+      "water": 0.6115449070930481,
+      "land": 0.7288468480110168
+    }
+  },
+  "canopy_metrics_file": {
+    "cv_macro_f1": 0.9984301100182389,
+    "cv_auc": 0.9999601938863805,
+    "cv_f1_per_fold": [
+      0.9994800565358999,
+      1.0,
+      0.9991342356415234,
+      0.9999487794680249,
+      0.9935874784457462
+    ],
+    "mid_band_canopy_fraction": 0.47182061214468873,
+    "v10_water_sanity": {
+      "mid_band_v10_water_points": 1163,
+      "predicted_canopy_fraction": 0.0017196904557179708
+    },
+    "threshold": 0.5
+  },
+  "shipped_v6_checkpoint": {
+    "loads": false,
+    "missing_keys": [
+      "wf.0.block.0.weight",
+      "wf.0.block.1.weight",
+      "wf.0.block.1.bias",
+      "wf.0.block.1.running_mean",
+      "wf.0.block.1.running_var",
+      "wf.1.block.0.weight"
+    ],
+    "unexpected_keys": [
+      "wf.0.b.0.weight",
+      "wf.0.b.1.weight",
+      "wf.0.b.1.bias",
+      "wf.0.b.1.running_mean",
+      "wf.0.b.1.running_var",
+      "wf.0.b.1.num_batches_tracked"
+    ],
+    "n_missing": 20,
+    "n_unexpected": 24
+  }
+}
