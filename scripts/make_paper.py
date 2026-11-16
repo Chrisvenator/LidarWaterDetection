@@ -735,7 +735,7 @@ def write_figures(r: Results) -> None:
     features = pielach_features()
     figs.study_sites(pielach, blocks, inn, strata, FIGURE_DIR)
     figs.bootstrap_diagnosis(features, r.diagnosis["layers"], FIGURE_DIR)
-    figs.where_elevation_fails(inn, strata, FIGURE_DIR)
+    figs.where_elevation_fails(inn, FIGURE_DIR)
     figs.the_limit(inn, strata, pielach, FIGURE_DIR)
     figs.pielach_result_map(pielach, FIGURE_DIR)
     figs.method_schematic(FIGURE_DIR)

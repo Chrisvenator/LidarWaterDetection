@@ -72,8 +72,10 @@ def replay_geometry(spec: ab.FitSpec, features: pd.DataFrame,
     return state
 
 
-def tolerance(state: PipelineState, features: pd.DataFrame, config: PipelineConfig) -> np.ndarray:
-    """Per-point headroom above the surface, as classify_points applies it:
+def tolerance(state: PipelineState, features: pd.DataFrame,
+              config: PipelineConfig) -> tuple[np.ndarray, np.ndarray]:
+    """Per-point headroom above the surface (and the height above it), as
+    classify_points applies it:
     wider where the surface cell was plane-filled rather than measured. The
     stage does not keep that mask, so it is recovered from the labels: an
     in-footprint point above ``water_tol_m`` that was not forced to land can

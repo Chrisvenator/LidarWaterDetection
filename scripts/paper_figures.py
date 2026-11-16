@@ -123,17 +123,18 @@ def class_handles(classes: tuple[int, ...]) -> list[Line2D]:
 # Plan views
 # --------------------------------------------------------------------------
 
-def plan_axis(ax: plt.Axes, xyz: np.ndarray, title: str) -> None:
-    """A map panel: equal aspect, no ticks, a scale bar instead."""
+def plan_axis(ax: plt.Axes, xy: np.ndarray, title: str) -> None:
+    """A map panel around the points ``xy``: equal aspect, no ticks, a scale
+    bar instead."""
     ax.set_aspect("equal")
-    ax.set_xlim(xyz[:, 0].min() - 1, xyz[:, 0].max() + 1)
-    ax.set_ylim(xyz[:, 1].min() - 6, xyz[:, 1].max() + 1)
+    ax.set_xlim(xy[:, 0].min() - 1, xy[:, 0].max() + 1)
+    ax.set_ylim(xy[:, 1].min() - 6, xy[:, 1].max() + 1)
     ax.set_xticks([])
     ax.set_yticks([])
     for spine in ax.spines.values():
         spine.set_visible(False)
     ax.set_title(title)
-    x0, y0 = xyz[:, 0].min() + 1, xyz[:, 1].min() - 3.5
+    x0, y0 = xy[:, 0].min() + 1, xy[:, 1].min() - 3.5
     ax.plot([x0, x0 + SCALE_BAR_M], [y0, y0], color=INK, linewidth=1.2, solid_capstyle="butt")
     ax.text(x0 + SCALE_BAR_M + 1.5, y0, f"{SCALE_BAR_M:g} m", va="center", fontsize=6.5,
             color=SECONDARY)
@@ -182,7 +183,8 @@ def study_sites(pielach: SiteView, blocks: np.ndarray, inn: SiteView,
                              gridspec_kw={"width_ratios": [1, 1], "hspace": 0.12, "wspace": 0.04})
     (ax_pielach, ax_legend), (ax_inn, ax_new) = axes
 
-    plan_axis(ax_pielach, pielach.xyz,
+    block_corners = np.concatenate([blocks, blocks + BLOCK_M])
+    plan_axis(ax_pielach, np.concatenate([pielach.xyz[:, :2], block_corners]),
               f"a  Pielach: reference matches in {len(blocks)} ten-metre blocks")
     scatter_classes(ax_pielach, pielach.xyz, pielach.truth)
     for corner in blocks:
@@ -214,13 +216,14 @@ def study_sites(pielach: SiteView, blocks: np.ndarray, inn: SiteView,
         Line2D([], [], color=INK, linewidth=0.9, label="stratum outline (b)"),
         Line2D([], [], linestyle="none", marker="o", markersize=4, markerfacecolor="none",
                markeredgecolor=INK, label="stratum E point (b)")]
-    ax_legend.legend(handles=handles, loc="center left", title="Label of each point",
-                     title_fontsize=8, alignment="left", labelspacing=0.7)
+    ax_legend.legend(handles=handles, loc="upper left", bbox_to_anchor=(0.0, 0.98),
+                     title="Label of each point", title_fontsize=8, alignment="left",
+                     labelspacing=0.6)
     counts = [(pielach, "Pielach"), (inn, "Inn")]
     text = "\n".join(
         f"{name}: {(view.truth == WATER).sum():,} water, {(view.truth == LAND).sum():,} land "
         f"of {len(view.xyz):,} points" for view, name in counts)
-    ax_legend.text(0.02, 0.08, text, transform=ax_legend.transAxes, fontsize=7, color=SECONDARY,
+    ax_legend.text(0.02, 0.0, text, transform=ax_legend.transAxes, fontsize=7, color=SECONDARY,
                    va="bottom")
     save(fig, out_dir, "fig1_study_sites")
 
@@ -234,7 +237,7 @@ SHEET_CMAP = ListedColormap([CONTEXT, ORANGE, BLUE])
 SHEET_NAMES = ("no coherent sheet (land, or unlabelled beneath)", "bright coherent sheet: land",
                "dark coherent sheet: water")
 METHOD_TITLE = {db.BOOTSTRAP_SURFACE: "top of each cell (\"surface\")",
-                db.BOOTSTRAP_SHEET: "highest dense layer of each cell (\"sheet\")"}
+                db.BOOTSTRAP_SHEET: "highest dense layer (\"sheet\")"}
 
 
 def raster_axis(ax: plt.Axes, title: str) -> None:
@@ -250,16 +253,15 @@ def layer_note(layers: list[dict], method: str) -> str:
     high = next(r for r in rows if r["lands"] == db.LAYER_HIGH)
     at_level = next(r for r in rows if r["lands"] == db.LAYER_AT)
     total = sum(r["cells"] for r in rows)
-    return (f"{high['cells']} of {total} cells 3 m or more above the level, "
-            f"{at_level['cells']} at it")
+    return f"{high['cells']} of {total} cells >= 3 m above the level, {at_level['cells']} at it"
 
 
 def bootstrap_diagnosis(features: pd.DataFrame, layers: list[dict], out_dir: Path) -> None:
     """Figure 2: on Pielach the top of a cell is a crown, its dense layer is not."""
     use_style()
     cell_m = db.bootstrap_config(db.BOOTSTRAP_SHEET).cell_m
-    fig, axes = plt.subplots(2, 2, figsize=(PAGE_WIDTH_IN, 4.6),
-                             gridspec_kw={"hspace": 0.28, "wspace": 0.05})
+    fig, axes = plt.subplots(2, 2, figsize=(PAGE_WIDTH_IN, 5.3))
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.87, bottom=0.17, hspace=0.3, wspace=0.05)
     for row, method in zip(axes, db.METHODS):
         height, classes = db.cell_classes(features, method)
         extent = (0, height.shape[0] * cell_m, 0, height.shape[1] * cell_m)
@@ -267,15 +269,15 @@ def bootstrap_diagnosis(features: pd.DataFrame, layers: list[dict], out_dir: Pat
                               vmin=-HEIGHT_CLIP_M, vmax=HEIGHT_CLIP_M)
         raster_axis(row[0], f"{METHOD_TITLE[method]}\n{layer_note(layers, method)}")
         row[1].imshow(classes.T, origin="lower", cmap=SHEET_CMAP, extent=extent, vmin=0, vmax=2)
-        raster_axis(row[1], "what the bootstrap makes of that surface\n ")
-    bar = fig.colorbar(shown, ax=axes[:, 0], orientation="horizontal", fraction=0.045, pad=0.04,
-                       extend="both")
-    bar.set_label("cell surface above the modal water level (m); crowns saturate at +3")
+        raster_axis(row[1], "what the bootstrap makes of that surface")
+    bar = fig.colorbar(shown, cax=fig.add_axes((0.08, 0.105, 0.36, 0.022)),
+                       orientation="horizontal", extend="both")
+    bar.set_label("cell surface above the modal water level (m)")
     bar.outline.set_visible(False)
     handles = [swatch(SHEET_CMAP(i), name, marker="s") for i, name in enumerate(SHEET_NAMES)]
-    fig.legend(handles=handles, loc="lower right", bbox_to_anchor=(0.9, 0.03), fontsize=7)
+    fig.legend(handles=handles, loc="lower left", bbox_to_anchor=(0.52, 0.02), fontsize=7)
     fig.suptitle("Pielach, 3 m cells: canopy is as dark as water, so the top surface labels "
-                 "crowns as water", x=0.125, ha="left", fontsize=8.5, fontweight="bold")
+                 "crowns as water", x=0.02, ha="left", fontsize=8.5, fontweight="bold")
     save(fig, out_dir, "fig2_bootstrap_diagnosis")
 
 
@@ -343,7 +345,7 @@ def section_legend(fig: plt.Figure, extra: list[Line2D] | None = None) -> None:
                handletextpad=0.3)
 
 
-def where_elevation_fails(inn: SiteView, strata: dict[str, np.ndarray], out_dir: Path) -> None:
+def where_elevation_fails(inn: SiteView, out_dir: Path) -> None:
     """Figure 3: two Inn sections where the elevation rule is wrong by construction."""
     use_style()
     fig = plt.figure(figsize=(PAGE_WIDTH_IN, 7.4))
@@ -399,8 +401,8 @@ def outcome_masks(view: SiteView) -> list[np.ndarray]:
 def pielach_result_map(view: SiteView, out_dir: Path) -> None:
     """Figure 5: the unified pipeline against the Mandlburger reference."""
     use_style()
-    fig, ax = plt.subplots(figsize=(PAGE_WIDTH_IN, 4.9))
-    fig.subplots_adjust(left=0.01, right=0.99, top=0.94, bottom=0.2)
+    fig, ax = plt.subplots(figsize=(PAGE_WIDTH_IN, 5.1))
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.95, bottom=0.13)
     plan_axis(ax, view.xyz, "Pielach: pipeline against the Mandlburger reference, per matched point")
     scatter_plan(ax, view.xyz, view.truth == UNLABELLED, CONTEXT, size=0.5)
     handles = [swatch(CONTEXT, "no coincident reference return")]
@@ -417,17 +419,15 @@ def pielach_result_map(view: SiteView, out_dir: Path) -> None:
 # --------------------------------------------------------------------------
 
 STAGES = (
-    ("Site profile", "water level, reflectance scale,\nrecord type, canopy share\n"
-                     "rebase every absolute constant", MIDPOINT),
-    ("Sheet bootstrap", "per 3 m cell: highest dense layer;\ndark coherent sheet = water,\n"
-                        "the rest land or unlabelled", MIDPOINT),
-    ("Waveform models", "teacher CNN + XGBoost, then\nwaveform network + XGBoost,\n"
-                        "trained on the bootstrap labels", MIDPOINT),
-    ("Geometry", "footprint and local water surface\nfrom confident points; merge with\n"
-                 "the two model votes", MIDPOINT),
-    ("Canopy", "only where trees stand:\nrelabel land above the\nwater-aware ground", SURFACE),
+    ("Site profile", "water level,\nreflectance scale,\nrecord type,\ncanopy share", MIDPOINT),
+    ("Sheet bootstrap", "highest dense layer\nper 3 m cell; a dark\ncoherent sheet is\nwater",
+     MIDPOINT),
+    ("Waveform models", "waveform network\nand XGBoost, taught\nby the bootstrap\nlabels",
+     MIDPOINT),
+    ("Geometry", "footprint and local\nwater surface,\nmerged with the\nmodel votes", MIDPOINT),
+    ("Canopy", "only where trees\nstand: relabel land\nabove water-aware\nground", SURFACE),
 )
-STAGE_WIDTH, STAGE_HEIGHT, STAGE_GAP = 1.0, 0.62, 0.22
+STAGE_WIDTH, STAGE_HEIGHT, STAGE_GAP = 1.0, 0.8, 0.14
 
 
 def stage_box(ax: plt.Axes, x: float, title: str, body: str, fill: str, dashed: bool) -> None:
@@ -436,9 +436,9 @@ def stage_box(ax: plt.Axes, x: float, title: str, body: str, fill: str, dashed: 
                                 edgecolor=SECONDARY, linewidth=0.8,
                                 linestyle="--" if dashed else "-"))
     ax.text(x + STAGE_WIDTH / 2, STAGE_HEIGHT - 0.07, title, ha="center", va="top",
-            fontsize=8, fontweight="bold")
-    ax.text(x + STAGE_WIDTH / 2, STAGE_HEIGHT - 0.22, body, ha="center", va="top",
-            fontsize=6.3, color=SECONDARY, linespacing=1.35)
+            fontsize=6.6, fontweight="bold")
+    ax.text(x + STAGE_WIDTH / 2, STAGE_HEIGHT - 0.25, body, ha="center", va="top",
+            fontsize=6.2, color=SECONDARY, linespacing=1.35)
 
 
 def arrow(ax: plt.Axes, x_from: float, x_to: float, y: float) -> None:
@@ -451,21 +451,21 @@ def method_schematic(out_dir: Path) -> None:
     use_style()
     step = STAGE_WIDTH + STAGE_GAP
     total = len(STAGES) * step - STAGE_GAP
-    fig, ax = plt.subplots(figsize=(PAGE_WIDTH_IN, 1.75))
+    fig, ax = plt.subplots(figsize=(PAGE_WIDTH_IN, 1.9))
     fig.subplots_adjust(left=0.005, right=0.995, top=0.99, bottom=0.01)
-    ax.set_xlim(-0.75, total + 0.75)
-    ax.set_ylim(-0.3, STAGE_HEIGHT + 0.12)
+    ax.set_xlim(-0.8, total + 0.8)
+    ax.set_ylim(-0.3, STAGE_HEIGHT + 0.08)
     ax.axis("off")
     middle = STAGE_HEIGHT / 2
     for i, (title, body, fill) in enumerate(STAGES):
         stage_box(ax, i * step, title, body, fill, dashed=i == len(STAGES) - 1)
         if i:
             arrow(ax, i * step - STAGE_GAP, i * step, middle)
-    ax.text(-0.72, middle, "point cloud\n+ full\nwaveforms", ha="left", va="center", fontsize=7)
-    arrow(ax, -0.2, 0.0, middle)
-    arrow(ax, total, total + 0.2, middle)
-    ax.text(total + 0.72, middle, "water\nland\nuncertain", ha="right", va="center", fontsize=7)
-    ax.text(total / 2, -0.17, "No elevation band, no hand-set threshold and no label enters: "
-            "per-site values come from the site profile alone. Dashed: optional stage.",
+    ax.text(-0.78, middle, "point cloud\n+ full\nwaveforms", ha="left", va="center", fontsize=7)
+    arrow(ax, -0.14, 0.0, middle)
+    arrow(ax, total, total + 0.14, middle)
+    ax.text(total + 0.78, middle, "water\nland\nuncertain", ha="right", va="center", fontsize=7)
+    ax.text(total / 2, -0.17, "Water and land: no elevation band and no label enters; per-site values "
+            "come from the site profile. Dashed: the canopy stage still uses elevation bands.",
             ha="center", va="center", fontsize=6.8, color=SECONDARY)
     save(fig, out_dir, "fig6_method_schematic", extra=("svg",))

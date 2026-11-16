@@ -82,21 +82,21 @@ Strength column: **hard** = measured against human/independent labels,
 | The four features die or reverse across the two surveys | water−land shift, cloud sd: `max_amp_norm_by_energy` −0.80 [−1.21, −0.33] → +0.05; `gap_ratio` −0.60 [−0.78, −0.43] → +0.17 [0.10, 0.23]; `n_gaps`/`n_clusters` −0.30 [−0.60, −0.11] → +0.07 [0.03, 0.11] | ibid. §4 | **hard, confirmed qualitatively.** Sign depends on class definition: vs pipeline labels Pielach `max_amp_norm_by_energy` is +0.58 |
 | …because they describe the export format, and that is why transfer fails | common echo-window re-export of both surveys: gap/cluster shifts vanish (Inn `n_gaps` mean 0.001; Pielach `gap_ratio` −0.60 → −0.13 [−0.42, 0.13]); scalar transfer unchanged (Pielach→Inn −0.033 [−0.057, −0.004]); raw grid recovers partly only after matching the time axis (+0.080 / +0.159, to 0.727 / 0.797) | ibid. §5 | **NOT SUPPORTED.** The features do reflect what the export keeps, but harmonising the export does not restore transfer. Larger measured difference: echo width 69 vs 3 samples, record ends 7 Pielach-equivalent samples after first return |
 | What survives is consistent but weak | `peak_amp_ratio` −0.32 [−0.42, −0.20] / −0.22 [−0.31, −0.14]; `energy_ratio_late` +0.99 / +0.20 (same sign). `energy_concentration` +0.09 [−0.17, 0.41] / +0.48 and `depth_proxy_m` −0.12 [−0.33, 0.06] / −0.20 are not significant on Pielach | ibid. §4 | **hard, weakened**: one feature agrees cleanly, not three |
-| Elevation leakage | 97.68% of Inn final output reproduced by `z < 380.44 m` | `CLAUDE.md`, failure mode 5 | **downgraded**: the z-band run is not on disk, so 97.68% is unverifiable. Context it needs: the *corrected* output is itself 89.0% (base) / 94.7% (all flags) reproduced by `z < 380.77`, and against the region labels that one rule scores 96.0% [92.6, 98.3] vs the pipeline's 97.1% [96.2, 97.9] — indistinguishable. Only the 65 separate them (77.8% [68.8, 87.1] vs 93.1% [86.0, 98.6]), and that gap is the 15 "probably-land" points on one gravel bar. **Update 2026-11-16 (§15):** on the no-look labels the z rule scores 95.2% [91.4, 97.9] against the pipeline's 98.6% (paired +0.034 [0.007, 0.070]), and 0% / 4% land recall on the two strata where land lies at or below the level, so the pipeline does not merely reproduce elevation there |
-| Elevation-free surface bootstrap fixes it | Otsu over all points −7.10 dB / 61.0% balanced; over surface layers −0.46 dB / 97.2% (100% water, 94.4% land); stable across 2–4 m cells | ibid. | **confirmed on the 65** (97.2%, block CI [93.0, 100], identical at 2/3/4 m). On the regions: 96.2% [94.8, 97.6] at 3 m, and *not* cell-stable (94.2% / 96.2% / 97.4% at 2/3/4 m). All-points Otsu figure not re-measured. Sheet bootstrap on the no-look labels (§15): 97.6% [95.9, 99.1] with unlabelled counted as not-water, 69.5% when unlabelled counts as wrong (25,695 of 175,650 unlabelled; land below the level is 63% unlabelled, never called water) |
-| Flatness alone is insufficient | cell flatness: 100% water recall, ~40% land; per-point planarity reverses (water 0.61, land 0.73) | ibid. | not re-checked |
-| Pulse-length dependence of a fixed-window feature | `energy_concentration > 0.85` gate passes 48.6% of Pielach, 0.78% of Inn (153-bin vs 60-bin pulses); percentile rebase 0.294 → 13,481 candidates | ibid., failure mode 2 | hard (label-free measurement); gate 0.294 confirmed by re-run |
-| Grid anchoring matters for full-record exports | energy captured 7.8% → 87% with `grid_origin="first_return"` | ibid., failure mode 1 | hard (label-free); not re-checked |
-| Noise pedestal corrupts gap/cluster features | `n_gaps` +4.86σ → −0.81σ, `energy_ratio_late` +3.02 → +0.66 with `noise_gate` | ibid., failure mode 3 | hard (label-free); not re-checked |
+| Elevation leakage | 97.68% of Inn final output reproduced by `z < 380.44 m` | `CLAUDE.md`, failure mode 5 | **downgraded, [NOT REPRODUCIBLE WITHOUT FIT]**: the z-band run is not on disk, so 97.68% is unverifiable. Context it needs: the *corrected* output is itself 89.0% (base) / 94.7% (all flags) reproduced by `z < 380.77`, and against the region labels that one rule scores 96.0% [92.6, 98.3] vs the pipeline's 97.1% [96.2, 97.9] — indistinguishable. Only the 65 separate them (77.8% [68.8, 87.1] vs 93.1% [86.0, 98.6]), and that gap is the 15 "probably-land" points on one gravel bar. **Update 2026-11-16 (§15):** on the no-look labels the z rule scores 95.2% [91.4, 97.9] against the pipeline's 98.6% (paired +0.034 [0.007, 0.070]), and 0% / 4% land recall on the two strata where land lies at or below the level, so the pipeline does not merely reproduce elevation there |
+| Elevation-free surface bootstrap fixes it | Otsu over all points −7.10 dB / 61.0% balanced; over surface layers −0.46 dB / 97.2% (100% water, 94.4% land); stable across 2–4 m cells | `src/diagnostics/verify_ledger.py` → `paper/tables/ledger_checks.json` | **re-measured 2026-11-16: thresholds are −7.05 dB and −0.22 dB with current code (not −7.10 / −0.46); 61.0% and 97.2% (100% / 94.4%) reproduce exactly.** **Confirmed on the 65** (97.2%, block CI [93.0, 100], identical at 2/3/4 m). On the regions: 96.2% [94.8, 97.6] at 3 m, and *not* cell-stable (94.2% / 96.2% / 97.4% at 2/3/4 m). All-points Otsu figure not re-measured. Sheet bootstrap on the no-look labels (§15): 97.6% [95.9, 99.1] with unlabelled counted as not-water, 69.5% when unlabelled counts as wrong (25,695 of 175,650 unlabelled; land below the level is 63% unlabelled, never called water) |
+| Flatness alone is insufficient | cell flatness: 100% water recall, ~40% land; per-point planarity reverses (water 0.61, land 0.73) | `src/diagnostics/verify_ledger.py` → `paper/tables/ledger_checks.json` | **confirmed 2026-11-16** on the 65: a coherent sheet alone gives water recall 1.00, land 0.39; mean planarity 0.612 / 0.729 |
+| Pulse-length dependence of a fixed-window feature | `energy_concentration > 0.85` gate passes 48.6% of Pielach, 0.78% of Inn (153-bin vs 60-bin pulses); percentile rebase 0.294 → 13,481 candidates | `src/diagnostics/verify_ledger.py` → `paper/tables/ledger_checks.json` | **re-measured 2026-11-16.** 48.6% confirmed. 0.78% holds for un-gated probe records (0.8%); the noise-gated feature column passes 3.6%. Occupied grid bins, median: Inn 150, Pielach 41 (the "153 vs 60" definition is not recorded). 79 / 13,481 were taken with the shipped Pielach model on Inn under site standardisation: 62 / 13,819 today; with the per-site fit 2,174 / 19,253. **New:** the gate is derived on un-gated grids and applied to the gated feature, so 0.294 passes 57.0% of Inn, not 48.6% |
+| Grid anchoring matters for full-record exports | energy captured **8.0%** → 87% with `grid_origin="first_return"` | `src/diagnostics/verify_ledger.py` → `paper/tables/ledger_checks.json` | **re-measured 2026-11-16**: 7.95% → 87.1% (median over 2,000 probe records, amplitudes as recorded; 1.6% → 97.5% with the noise floor removed). "7.8%" corrected |
+| Noise pedestal corrupts gap/cluster features | `n_gaps` +4.86σ → −0.81σ, `energy_ratio_late` +3.02 → +0.66 with `noise_gate` | `src/diagnostics/verify_ledger.py` → `paper/tables/ledger_checks.json` | **confirmed 2026-11-16** on 20,000 evenly spaced records: `n_gaps` +4.84σ → −0.81σ, `energy_ratio_late` +3.03 → +0.66. Shipped model on Inn: 97.6% water with shipped statistics, 68.3% with site statistics; head agreement 39.8% / 42.5% |
 | Final Inn accuracy, per-site fit | **Base config (all three flags off), fresh fit with current code: 99.4% balanced [99.1, 99.7] vs 180,394 region-labelled points; 96.6% [91.4, 100] vs the 65 picked points.** Same config with the stale 2026-09-06 models every earlier figure used: 97.1% [96.2, 97.9] / 93.1% [86.0, 98.6]. Flags on those stale models (dev-set numbers only): +`resolve_uncertain` 98.5% / 96.6%; +`majority_filter` 99.2% / 98.3%; +`surface_prior` 99.9% / 100% | `src/diagnostics/audit_inn_labels.py` → `runs/Inn_audit_{base,ru,ru_mf,all,refit,refit_all}/audit_labels.json` | **"99.9% vs 208k hand labels" WITHDRAWN.** 208,960 is a row sum over overlapping files; 180,394 unique points. Region labels, not point labels; dev set for all three flags. Base numbers are reportable as "agreement with hand-drawn regions"; intervals are 10 m block bootstrap. See §11 Q1–Q3. **Superseded as the Inn headline by the no-look row below (§15)** |
 | Inn no-look test, per-site fit, base config | **98.6% balanced [98.2, 98.9]** strict scoring (abstention wrong for both classes), n = 175,650, 191 blocks, seed 42; seed 43 98.5%. Old scoring (abstention on land = right): 99.5% [99.2, 99.7]. Flags on: 99.7% (dev-era). New-only points (n = 10,826, 59 blocks): 97.1% [95.3, 98.6] | `src/diagnostics/evaluate_inn_testset.py` → `runs/inn_testset/testset_results.json`; protocol `context/inn_testset_protocol.md` (commit fe03abc) | **hard, one-shot, blind labels — but 94% of the points lie in the area of the old development regions, and the unlabelled shoreline strip (39k points) is excluded.** See §15 |
 | Pipeline beats elevation where elevation is wrong | Land 1.6 m below the level (C, n = 2,249, 10 blocks): pipeline land recall 0.920 [0.879, 0.946] / 0.922, elevation 0. Gravel spit at the level (D, n = 2,121, 8 blocks): 1.000 vs 0.040. All points (A): +0.034 [0.007, 0.070]. New-only (B): +0.024 [−0.032, 0.102] | ibid. | **pre-registered criterion met, both seeds (§15).** Limits: C lies wholly inside the old development regions; D is also solved by a bare reflectance cut (0.9995); not separable from elevation on the untouched points (B) |
-| Pipeline misses bright shallow water at the bank | `geometry-water`: 3 of 36 (seed 42), 2 of 36 (seed 43) called water; elevation 36 of 36, bootstrap 21, flags on 5–6 | ibid. | **hard but tiny** (36 points, 3 blocks; a direction, not a rate). Same shape as the Pielach margin under-call (§11 Q5); cause not diagnosed |
+| Pipeline misses bright shallow water at the bank | `geometry-water`: 3 of 36 (seed 42), 2 of 36 (seed 43) called water; elevation 36 of 36, bootstrap 21, flags on 5–6 | ibid. | **hard but tiny** (36 points, 3 blocks; a direction, not a rate). **Diagnosed 2026-11-16 (§16):** 27 of 32 land calls are outside the footprint with both heads saying land; only 5–6 are the 0.5 guard of §11 Q5 |
 | Residual error is abstention, not error | de-duplicated: of 7,743 missed water points (of 136,502), 5,518 labelled uncertain, 2,225 land/canopy | `runs/Inn_audit_base/audit_labels.json` | **confirmed** (region labels; original 7,502 / 5,395 / 2,107 double-counted overlaps) |
 | Pielach vs independent reference | point F1 0.931 (IoU 0.872, P 0.923 / R 0.940) on 25.4k coincident hard returns; 2D footprint IoU 0.597 (F1 0.748); water surface +0.32 m vs WSM, RMSE 0.35 m | `validation_results/validation_report.json` | **downgraded, still the best number.** F1 0.931 silently drops our 1,203 uncertain points (778 of them reference water). Counting abstention as a miss: **F1 0.911, P 0.923 / R 0.899, n = 26,645**. All matches fall in 28 ten-metre blocks; block-bootstrap F1 interval [0.842, 0.953] (0.931 version: [0.871, 0.969]). Only 11.4% of our points have a coincident reference return. Reference is OWP+SVB algorithm output, not human truth (§11 Q4–Q5) |
 | Independent survey points | land control 4/4; water transects 35/42; overall 84.8% (39/46) | `validation_results/`, `survey_validation_report.json` | **confirmed it ran; too small to carry a claim.** Water 35/42, Wilson 95% [0.69, 0.92], but the 42 are 5 transects in a 39 × 22 m patch and all 7 misses are the shallow ends of 3 of them. Land 4/4, Wilson [0.51, 1.00]. 0 of 8 underwater targets fall in the cloud. Use as qualitative support for the margin bias only |
 | Systematic bias | under-call water at shallow/gravel channel margins, consistent across all three validation angles | ibid. | **confirmed and diagnosed** (§11 Q5): it is the 0.5 probability guard, not the z margin or the footprint |
-| Canopy stage | CV macro-F1 0.998, AUC 0.99996; mid-band canopy fraction 0.472; water sanity 0.17% false canopy | `models/canopy_v1/metrics.json` | soft (bootstrap labels); not re-checked |
+| Canopy stage | CV macro-F1 0.998, AUC 0.99996; mid-band canopy fraction 0.472; water sanity 0.17% false canopy | `models/canopy_v1/metrics.json` | soft (bootstrap labels). Values match the file (0.9984, 0.99996, 0.4718, 0.0017); re-measuring them needs a fit, so **[NOT REPRODUCIBLE WITHOUT FIT]** beyond the file |
 | Multi-echo intuition is backwards | dry gravel/meadow produce more peaks/gaps/clusters than water; water is compact and early | `context/knowledge_base.md`, diagnostics | soft (classes defined by pipeline labels); not re-checked |
 
 **Inn label provenance (re-measured 2026-11-11, supersedes the 2026-10-27 note).**
@@ -147,30 +147,50 @@ say that it covers 28 ten-metre blocks of one reach.
 
 ---
 
-## 4. Figures available now
+## 4. Figures and tables (rewritten 2026-11-16 for the methods paper)
 
-| Figure | File | Use |
+Everything below is regenerated by `python scripts/make_paper.py` (48 s, no
+fit) into `paper/figures/` (vector PDF + 300 dpi PNG) and `paper/tables/`
+(`.md` + `.csv`). Plot code: `scripts/paper_figures.py`.
+
+**Main figures**
+
+| # | File | Shows | Source data |
+|---|---|---|---|
+| 1 | `fig1_study_sites` | Pielach with the 28 reference blocks; Inn no-look regions with strata C, D, E marked; stratum B on its own panel | Mandlburger matches; `data/Inn_DeepLearning_Labels_nolook/` |
+| 2 | `fig2_bootstrap_diagnosis` | Pielach, per 3 m cell: top surface against highest dense layer, and what each bootstrap makes of it | `diagnose_bootstrap.cell_classes` (§14) |
+| 3 | `fig3_where_elevation_fails` | **Key figure.** Inn sections through C and D: reference labels, pipeline, elevation rule, water level drawn | `runs/inn_testset/inn_unified_seed42_rep0/methods.npz` |
+| 4 | `fig4_the_limit` | Inn stratum E and a Pielach margin section, same three rows | same, and `runs/ablation/pielach_unified_seed42_rep0/arms.npz` |
+| 5 | `fig5_pielach_result_map` | Unified pipeline against the reference per matched point: agreement, false negatives, false positives | same Pielach fit |
+| 6 | `fig6_method_schematic` | Site profile → sheet bootstrap → models → geometry → (canopy); also `.svg` | drawn |
+
+Figures 4 and 5 show the *unified* seed-42 Pielach fit (F1 0.903), not the
+shipped point cloud behind the 0.911 of §11.
+
+**Tables**
+
+| # | File | Content |
 |---|---|---|
-| Water-extent overlay vs reference | `validation_results/water_extent_overlay.png` | headline validation figure |
-| Final classified point cloud, top-down | `models/v10/topdown_scatter.png` | method result, Pielach |
-| Cross-section | `models/v10/crosssection.png` | shows surface model + bed |
-| Local water surface grid | `models/v10/surface_grid.png` | method, Phase 2 |
-| River boundary, probability heatmap | `models/final/boundary_heatmap.png` | vector product |
-| Canopy top-down + cross-sections | `models/canopy_v1/{topdown,cross_sections}.png` | canopy stage |
-| Inn classes / probability / boundary | `runs/Inn_DeepLearning/plots/*.png` | cross-site section |
-| Feature importance | `models/wcn_v9/xgb_importance.png`, `models/canopy_v1/feature_importance.png` | supporting |
-| WCN training curves | `models/wcn_v9/phase{1,2}*.png` | appendix |
-| Reflectance / waveform diagnostics | `models/labeling/diagnostic_*.png` | motivates feature choice |
+| T1 | `T1_headline` | both sites, pipeline flags off / on, bootstrap alone, elevation rule, reflectance threshold, with block intervals and both seeds |
+| T2 | `T2_inn_strata` | Inn strata A–E, every method |
+| T3 | `T3_ablation_{F1,balanced_accuracy,paired}` | arms of the unified fits (§14) next to the §13 fits |
+| T4 | `T4_site_profiles` | `derive_site_config` measurements, both sites |
+| – | `headline_checks` | 67 recorded-against-regenerated checks |
+| – | `ledger_checks.json`, `inn_stratum_E_diagnosis.{json,csv}` | §16 |
 
-**Figures that do not exist yet and should (the paper's argument needs them):**
-1. **The transfer matrix** — 2×2 trained×tested AUC, with within-site diagonal. This *is* thesis A; currently only a markdown table.
-2. **Per-feature water−land shift, both sites side by side** — the §4 table as a dumbbell/slope plot. Shows "dies / reverses" at a glance.
-3. **Reflectance: absolute dB vs percentile rank**, two sites overlaid. Shows why only rank transfers.
-4. **Waveform archetypes** — mean normalised waveform for water vs land, Pielach vs Inn, 2×2 panel. Makes the export-format difference physical rather than statistical.
-5. **The elevation-leakage figure** — Inn cross-section with the `z < 380.44 m` plane drawn across it, bank rising then falling below water level. One picture, whole argument.
-6. **Bootstrap comparison** — reflectance histogram over all points (unimodal, Otsu lands inside the water mode) vs over surface layers only (bimodal, Otsu lands at −0.46 dB).
+Gaps to state in the paper: Pielach was never run with flags on (T1 cell
+"not run"); Pielach has no strict score, so the two sites share only the
+water-vs-rest balanced accuracy.
 
-All six are derivable from data already on disk. Use the `dataviz` skill; existing plots are diagnostic-grade, not publication-grade.
+**Supplementary (transfer study, §12) — not built.** Transfer matrix,
+per-feature shift dumbbell, reflectance dB against rank, waveform
+archetypes. All derivable from `runs/transfer/transfer_results.json`; none
+is needed for the methods claim.
+
+**Older diagnostic plots** (`validation_results/water_extent_overlay.png`,
+`models/v10/*.png`, `models/final/*.png`, `models/canopy_v1/*.png`,
+`runs/Inn_DeepLearning/plots/*.png`) are diagnostic-grade and show the
+shipped Pielach pipeline or the stale September Inn models; do not reuse.
 
 ---
 
@@ -290,33 +310,56 @@ model is worse than a noisy one.
 
 ---
 
-## 9. Pre-draft checklist
+## 9. Pre-draft checklist (rewritten 2026-11-16 for the methods paper)
 
-- [x] Resolve item §8.3 (what are the 208k labels?). Done 2026-11-11: region
-      labels, 180,394 unique, drawn from reflectance + geometry.
-- [ ] Pick the thesis (§2). Blocks everything. Note thesis A's and C's key
-      numbers were downgraded by the audit.
-- [x] Decide the site claim: **two-site, stated honestly.** A1–A6 are deleted;
-      there is no third survey (§8.1).
-- [x] Run the unused survey CSVs (§8.5). Already run in June; documented and
-      judged too small to carry a claim.
-- [x] Re-run base-configuration Inn numbers without the three optional flags
-      (§8.4). 99.4% [99.1, 99.7] regions / 96.6% [91.4, 100] picked points with
-      a fresh fit; 97.1% / 93.1% with the stale September models.
-- [x] Diagnose the margin under-call (§8.6). Diagnosed; fix not attempted.
-- [x] **New:** commit a script that regenerates every number in
-      `context/cross_site_transfer.md`, and re-run it with block-bootstrap
-      intervals. Done 2026-11-11 (§12); thesis A survives only in weaker form.
-- [ ] **New:** build an Inn test set that is not the dev set: stratified random
-      points (`scripts/sample_for_labeling.py` strata plus a uniform random
-      stratum), labelled blind to pipeline output, including margins and dark
-      land. Blocks any Inn accuracy claim stronger than "agreement with
-      hand-drawn regions".
-- [ ] **New:** re-download the reference subset and regenerate the Pielach
-      validation with abstentions counted (needs author's go-ahead, ~5 GB).
+**Claim.** One label-free configuration classifies water and land on two
+very different surveys; it matches an elevation rule where elevation is
+right and beats it where elevation is wrong (Inn strata C, D), with a known
+limit on bright shallow water at the bank (Inn E, Pielach margin).
+
+Done:
+- [x] Thesis fixed: methods paper, claim above. Transfer (§12) is
+      supplementary.
+- [x] Two-site study, stated as such (§8.1).
+- [x] One configuration on both sites (§14), Pielach scored once.
+- [x] Inn test set drawn blind and scored once under a pre-registered
+      protocol (§15).
+- [x] Ablation (§13) and block-bootstrap intervals throughout.
+- [x] One-command regeneration with assertions: `python scripts/make_paper.py`
+      (§16). Figures 1–6 and tables T1–T4 built (§4).
+- [x] Ledger magnitudes re-measured; wrong ones corrected (§16).
+- [x] Inn E diagnosed (§16).
+
+Open:
 - [ ] Verify every citation via `research` (§6).
-- [ ] Build figures 1–6 (§4).
-- [ ] Choose venue — **[VERIFY]** scope and format of candidates: *ISPRS Journal of Photogrammetry and Remote Sensing*, *Remote Sensing of Environment*, *IEEE TGRS*, MDPI *Remote Sensing*, or an ISPRS Archives conference paper for a faster, lower-stakes first outing.
+- [ ] Choose venue — **[VERIFY]** scope and format: *ISPRS Journal*, *Remote
+      Sensing of Environment*, *IEEE TGRS*, MDPI *Remote Sensing*, or ISPRS
+      Archives.
+- [ ] Write the limits into the text, not a footnote: 94% of Inn's test
+      points lie in old development ground; B is not separable from
+      elevation; the unlabelled shoreline strip is excluded; E fails;
+      Pielach does not beat elevation; reference is algorithm output on 28
+      blocks.
+- [ ] Data and code availability statement. The paper's numbers need
+      `runs/ablation/`, `runs/inn_testset/`, `pointclouds/` and `data/`,
+      all gitignored: archive them (about 3 GB) with a DOI or the one-command
+      claim holds only on this machine.
+- [ ] Supplementary transfer figures (§4), if the transfer study stays in.
+
+Known issues, not fixed:
+- The shipped Pielach `models/labeling/v6_deep.pt` does not load in the
+  library: its layers are named `wf.N.b.*`, the library's `wf.N.block.*`
+  (20 keys missing, 24 unexpected; `verify_ledger.shipped_v6_loads`). Arms
+  3b and 8 are therefore absent for the shipped weights (T3). `classify()`
+  is unaffected, it never loads v6.
+- The Inn energy gate is derived on un-gated grids and applied to the
+  noise-gated feature: 0.294 passes 57.0% of Inn, not 48.6% (§16).
+- Pielach reference data is not on disk; the 0.911 of §11 is regenerated
+  from `validation_results/tables/per_point_matches.csv`, not from the raw
+  reference.
+- `[NOT REPRODUCIBLE WITHOUT FIT]`: the 97.68% elevation-leakage figure
+  (z-band Inn run not on disk) and the canopy cross-validation metrics
+  beyond their saved file.
 
 ---
 
@@ -448,7 +491,7 @@ the reference over-calls. Not adjudicable without field truth.
 - *Confirmed:* surface bootstrap 97.2% on the 65 and 96.2% on regions;
   residual base-config error is mostly abstention; margin under-call is real
   and systematic; site-profile measurements (water level, energy gate 0.294).
-- *Not checked:* failure modes 1–3 magnitudes, canopy metrics. (Per-feature
+- *Not checked then, checked 2026-11-16 (§16):* failure modes 1–3 magnitudes, canopy metrics. (Per-feature
   shift tables and every transfer number: re-measured in §12.)
 
 ---
@@ -559,7 +602,7 @@ rerun per arm; its merge only relabels land and uncertain points.
 
 | Arm | Inn regions, n = 180,394, 199 blocks | Pielach from scratch, n = 26,645, 28 blocks | Pielach pretrained |
 |---|---|---|---|
-| 1 full pipeline | 0.9938 [0.9907, 0.9964] / 0.9943 [0.9915, 0.9967] | 0.850 [0.783, 0.902] / 0.862 [0.775, 0.909] | 0.868 [0.783, 0.930] / 0.906 [0.835, 0.950] |
+| 1 full pipeline | 0.9938 [0.9907, 0.9964] / 0.9943 [0.9915, 0.9967] | 0.850 [0.783, 0.902] / 0.862 [0.774, 0.909] | 0.868 [0.783, 0.930] / 0.906 [0.835, 0.950] |
 | 2 WCN only → geometry | 0.9943 [0.9916, 0.9967] / 0.9944 | 0.830 [0.770, 0.878] / 0.832 [0.753, 0.877] | 0.869 / 0.902 [0.826, 0.946] |
 | 3 XGBoost only → geometry | 0.9891 [0.9856, 0.9922] / 0.9897 | 0.864 [0.791, 0.921] / 0.889 [0.806, 0.931] | 0.872 / 0.912 [0.846, 0.953] |
 | 3b logistic → geometry | 0.792 [0.775, 0.807] / 0.755 | 0.840 [0.778, 0.899] / 0.854 [0.783, 0.907] | — |
@@ -588,7 +631,7 @@ small to separate arms 1–5.
 |---|---|---|---|---|
 | 2 WCN only | +0.0006 [−0.0002, 0.0019] | +0.0001 [−0.0002, 0.0006] | −0.020 [−0.027, −0.012] | −0.030 [−0.038, −0.018] |
 | 3 XGBoost only | −0.0047 [−0.0060, −0.0034] (s43 −0.0037 [−0.0047, −0.0027]) | −0.0046 [−0.0060, −0.0033] | +0.014 [−0.005, 0.035] (s43 +0.006 [−0.007, 0.022]) | +0.026 [0.009, 0.048] (s43 +0.014 [0.004, 0.031]) |
-| 3b logistic | −0.202 [−0.217, −0.187] | −0.239 | −0.010 [−0.054, 0.030] | −0.008 [−0.062, 0.048] |
+| 3b logistic | −0.202 [−0.217, −0.187] | −0.239 | −0.010 [−0.054, 0.030] | −0.008 [−0.061, 0.048] |
 | 4 bootstrap → geometry | −0.0005 [−0.0025, 0.0017] (s43 −0.0009 [−0.0030, 0.0013]) | −0.0008 [−0.0024, 0.0006] | −0.086 [−0.107, −0.059] | −0.131 [−0.161, −0.098] |
 | 5 bootstrap | −0.032 [−0.047, −0.017] | −0.0074 [−0.0153, −0.0008] | −0.129 [−0.165, −0.086] | −0.228 [−0.265, −0.186] |
 | 6a elevation 0.05 | −0.044 [−0.081, −0.018] | −0.010 [−0.021, −0.002] | +0.004 [−0.068, 0.077] | +0.065 [0.026, 0.123] (s43 +0.048 [0.012, 0.107]) |
@@ -718,7 +761,7 @@ The canopy hypothesis holds, and there is a second cause on top of it.
 
 - *The top of a cell is not the surface.* Of Pielach's 319 populated 3 m
   cells, 158 (49.5%) have their top surface ≥ 3 m above the water level
-  (260.29 m), 76 (23.8%) in between, and only 85 (26.7%) at the level. Only
+  (260.29 m), 76 (23.8%) in between, and only 85 (26.6%) at the level. Only
   82 cells are coherent, 29 of them at the level. On Inn 79% of tops are at
   the water level and 1,531 cells are coherent.
 - *Canopy is as dark as water.* Point reflectance p10/50/90 by eye-checked
@@ -797,7 +840,7 @@ Scored once, after the freeze; nothing was changed afterwards. "Unified" is
 |---|---|---|
 | unified, full pipeline F1 | **0.903 [0.821, 0.946]** | **0.906 [0.825, 0.949]** |
 | z-band config, full pipeline F1 | 0.862 [0.774, 0.909] | 0.880 [0.791, 0.927] |
-| unified − z-band, paired | +0.041 [0.024, 0.059] | +0.027 [0.019, 0.040] |
+| unified − z-band, paired | +0.041 [0.024, 0.059] | +0.026 [0.019, 0.040] |
 | elevation rule `z < level + 0.05 m` F1 | 0.928 [0.868, 0.968] | same |
 | unified − elevation rule, paired | −0.025 [−0.074, 0.008] | −0.021 [−0.071, 0.012] |
 | same, balanced accuracy | +0.025 [−0.046, 0.091] | +0.029 [−0.043, 0.094] |
@@ -906,7 +949,7 @@ bootstrap 0.9763 [0.9587, 0.9911], pipeline off − elevation +0.043
 | pipeline, flags off | 0.971 [0.953, 0.986] (water 0.975, land 0.967, 2.2% abstained) | 0.971 [0.955, 0.986] |
 | pipeline, flags on | 0.989 [0.982, 0.996] | 0.989 [0.983, 0.995] |
 | bootstrap alone | 0.722 [0.651, 0.810] | same |
-| elevation | 0.947 [0.876, 1.000] | same |
+| elevation | 0.947 [0.876, 0.999] | same |
 | reflectance | 0.654 [0.577, 0.754] | same |
 | pipeline off − elevation | **+0.024 [−0.032, 0.102]** | +0.024 [−0.032, 0.102] |
 | pipeline on − elevation | +0.042 [−0.011, 0.115] | +0.042 [−0.011, 0.115] |
@@ -985,8 +1028,8 @@ strict scoring, both seeds: C +0.920 [0.879, 0.946] / +0.922; D +0.960
   the author believes are under a few cm of water, the pipeline calls 2–3
   water and 32–33 land; elevation gets all 36, the bootstrap 21. It has the
   same shape as the Pielach margin under-call of §11 Q5 (bright shallow
-  returns called land); whether the cause is the same `deep_proba` guard was
-  **not diagnosed** here. 36 points in 3 blocks: a direction, not a rate. "Beats elevation where elevation fails" must be
+  returns called land). Diagnosed afterwards (§16): mostly not the same
+  `deep_proba` guard. 36 points in 3 blocks: a direction, not a rate. "Beats elevation where elevation fails" must be
   stated together with "loses to it on bright shallow water at the bank".
 - **On the only untouched points the pipeline is not separable from
   elevation.** B: +0.024 [−0.032, 0.102]. The significant difference on A
@@ -1012,3 +1055,66 @@ strict scoring, both seeds: C +0.920 [0.879, 0.946] / +0.922; D +0.960
 - **Wasser4** shows the pipeline about 1.5–1.8 points below elevation on
   ordinary water (abstention plus misses); consistent with A's water recall
   of 0.991 against elevation's 0.9998.
+
+---
+
+## 16. Paper freeze (2026-11-16)
+
+Branch `paper-freeze`. No fit, no pipeline or config change, no new score
+against either test set.
+
+**One command.** `python scripts/make_paper.py` re-scores the saved outputs
+with the original scoring functions, re-measures both site profiles, checks
+67 headline numbers of §11, §13–15 and CLAUDE.md against the recorded values
+at their printed precision (`paper/tables/headline_checks.md`), and writes
+the tables and figures of §4. It exits before writing anything if a saved
+output is missing or a number differs. All 67 match; none needed a fit.
+
+**Numbers corrected** (all third-decimal slips unless noted):
+- §15 B elevation interval: 0.876–1.000 → 0.876–0.999.
+- §14 unified − z-band, seed 43: +0.027 → +0.026.
+- §14 and CLAUDE.md, Pielach cells with top at the level: 26.7% → 26.6%.
+- §13 logistic − arm 1, F1 interval low: −0.062 → −0.061.
+- §13 Pielach arm 1 F1 interval low: 0.775 → 0.774.
+- CLAUDE.md energy capture 7.8% → 8.0%; Otsu thresholds −7.10 / −0.46 dB →
+  −7.05 / −0.22 dB; site-statistics water share 68.6% → 68.3%; head
+  agreement "~39% either way" → 39.8% / 42.5%; Inn noise floor "~35 ADC" →
+  27 (10th percentile); first return "~550" → 535.
+
+**Ledger magnitudes** (`python src/diagnostics/verify_ledger.py`): see the
+updated rows of §3. Confirmed: 87% energy capture, 48.6% / 0.8% gate pass,
+noise shifts, 97.6% saturation, both site profiles, flatness and planarity.
+Traced: 79 / 13,481 candidates and the 17.9% invented bed were measured
+with the shipped Pielach model run on Inn (site standardisation); the same
+setup gives 62 / 13,819 and 17.8% today. With the per-site fit the numbers
+are 2,174 / 19,253 and 0.8%.
+
+**Inn E diagnosis** (`python src/diagnostics/diagnose_inn_margin.py`,
+`paper/tables/inn_stratum_E_diagnosis.*`; geometry replayed on each fit's
+saved probabilities, labels reproduced exactly). Seed 42 / 43:
+
+| branch that decided the point | seed 42 | seed 43 |
+|---|---|---|
+| outside footprint, both heads say land → land | 27 | 27 |
+| inside footprint, under the surface, both heads say land (0.5 guard) → land | 5 | 6 |
+| inside footprint, accepted as water | 3 | 2 |
+| outside footprint, one head says water → uncertain | 1 | 1 |
+
+All 36 lie under surface + tolerance; 8 are inside the footprint. Medians:
+0.19 m below the level, +1.4 dB, 6 peaks, `wcn_proba` 0.008, XGBoost
+0.0003. The bootstrap had 21 of them as water and 14 unlabelled.
+**Verdict: same symptom as Pielach, mostly not the same guard.** On Pielach
+85% of the land-called misses were inside the footprint and vetoed by the
+guard (§11 Q5). On Inn 27 of 32 are outside the footprint, so geometry is
+never asked and the models alone decide, confidently. Lowering the guard
+could recover at most 5–6 of 36. The common cause is upstream: the learned
+models call bright, many-peaked shallow returns land although the bootstrap
+did not.
+
+**What this adds against the claim.**
+- The limit is wider than one threshold: at the bank the footprint does not
+  reach, and the models overrule a bootstrap that was mostly right.
+- The energy-gate mismatch (57.0% against 48.6%) is a defect in the
+  derivation the paper describes; harmless here, not shown elsewhere.
+- T1 has no Pielach flags-on entry and no strict Pielach score.
+
