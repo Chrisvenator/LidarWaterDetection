@@ -11,5 +11,5 @@
 | our pipeline (recorded) | 0.911 [0.842, 0.953] | 0.986 [0.982, 0.989] | 0.971 [0.953, 0.986] | 0.920 [0.879, 0.946] | 1.000 [1.000, 1.000] | 3 of 36 |
 
 - Protocol: context/baseline_protocol.md, frozen before any score; results in paper_context.md section 17. Pielach: F1 on the Mandlburger matches. Inn: strict balanced accuracy (A, B) or recall (C, D, E), seed 42, no-look labels.
-- B1 is the reference dataset's own published water surface model; it exists only on Pielach. B2 and B3 are reimplementations of designs read as abstracts only (related_work.md C4, C5), and B3 was published for an infrared channel.
+- B1 is the reference dataset's own published water surface model; it exists only on Pielach. B2 and B3 are label-free baselines in the spirit of C4 and C5, not reimplementations of them (related_work.md, Reimplementation fidelity): B2 is a joint GMM on elevation and reflectance, B3 clusters the max-normalised green waveform; C5 was published for an infrared channel.
 - Inn E is 36 points in 3 blocks: a count, not a rate.

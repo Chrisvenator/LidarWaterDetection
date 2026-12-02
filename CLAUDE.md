@@ -182,9 +182,14 @@ Outputs go to `runs/<dataset>/` (`Workspace`), never into the repo-level
 `models/`, `pointclouds/`, `data_processed/` trees, which belong to Pielach.
 
 **Five failure modes worth knowing** (all auto-detected):
-- **Full-record waveforms.** Pielach's SVB export stores only samples around
-  each echo, so `times[0]` is the first return. Inn's export digitises the
-  whole range gate — ~700 samples, first ~535 pre-trigger noise. Anchoring
+- **Full-record waveforms.** Pielach's waveform rows hold only short sample
+  blocks around each echo, so `times[0]` is the first return. Inn's rows
+  hold a contiguous range-gate section — ~700 samples, first ~535
+  pre-trigger noise. These match the VQ-840's two documented recording
+  modes (detection-triggered blocks vs unconditional range-gate recording;
+  `context/related_work.md` S3, M3, M6); which mode each survey used is
+  inferred from the records. No public source documents an "SVB export
+  format" — don't write one. Anchoring
   the 200-bin grid at `times[0]` captured 8.0% of Inn's waveform energy;
   `grid_origin="first_return"` raises it to 87% (re-measured 2026-11-16,
   `python src/diagnostics/verify_ledger.py`; an earlier "7.8%" was off).
@@ -358,6 +363,13 @@ test sets are used. No baseline works on both sites: the same GMM collapses
 to F1 0.454 on Pielach, where its components separate bright from dark
 rather than water from land (its "water" has median reflectance -15.0 dB
 against -24.0 dB, and 43.1% of its water calls sit above 260.75 m).
+**The GMM (B2) and k-means (B3) baselines are not Shaker et al. 2019 (C4)
+or Liang et al. 2021 (C5)** — full texts read 2026-12-02
+(`context/related_work.md`, "Reimplementation fidelity"). C4 splits one
+1-D histogram and re-thresholds on elevation; C5 clusters raw infrared
+amplitude, which our max-normalised grid removes, and its authors exclude
+green-only systems. Call them "in the spirit of" C4/C5, never their
+methods, and don't attribute B2's or B3's results to those papers.
 
 `SurfaceConfig.resolve_uncertain` (default off) decides class 2 by the model's
 own probability instead of emitting it. Residual base-configuration error is

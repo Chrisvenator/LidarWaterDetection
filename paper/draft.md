@@ -28,7 +28,11 @@ sites, derived from four measurements of the cloud itself.
   of every downstream product (boundary, bathymetry, change detection).
 - The usual solutions need something a new survey does not have: an
   operator-drawn water surface, an infrared channel, or annotated training
-  data (`related_work.md` M5, C1/C3/C5, C6/C7/C8).
+  data (`related_work.md` M5, C1/C3/C5, C6/C7/C8). The exception is
+  automatic training-data selection from an elevation or intensity
+  histogram (C4, C4a), which works without labels — including on a single
+  532 nm channel — but whose labels pass through a site-wide elevation
+  threshold, and whose settings are chosen per dataset.
 - An elevation rule is the obvious label-free fallback and is often enough —
   until a bank lies below the water level, which is where it is wrong by
   construction, not by tuning.
@@ -43,14 +47,24 @@ From `context/related_work.md` only, at the level each entry's status mark
 allows. Four groups: the reference group's own Pielach work; rule-based
 water-surface detection; supervised waveform classification; label-free and
 self-supervised point-cloud work. Say plainly that every ingredient exists
-separately (C4, C11, C6, L4) and that the combination plus the per-survey
-derivation is what is new.
+separately (C4, C11, C6, L4, L8) and that the combination plus the per-survey
+derivation is what is new. Follow `related_work.md` "Positioning"
+(rewritten 2026-12-02): label-free land/water classification from a green
+channel is *not* new (C4a); green full waveforms, labels without a
+site-wide elevation threshold, and one derived configuration that works on
+both surveys are what is left.
 
 ## 3. Data `[outline]`
 
 Pielach and Inn, both RIEGL VQ-840-GL. Table from T4. State up front that
-the two surveys differ in waveform recording mode (full record against
-detection-triggered blocks), because that drives §6.3.
+the two surveys' waveform records differ in form: Inn's rows hold a
+contiguous ~700-sample section of the range gate, Pielach's only short
+blocks around each echo. The instrument documents both recording modes —
+unconditional range-gate recording and detection-triggered sample blocks
+(`related_work.md` M3, M6, S3) — but which mode each survey used is our
+inference from the records, not a documented fact; say so. Do not write
+"SVB export". The points of both clouds come from RIEGL's OWP and SVB
+processing (M1, W4).
 
 ## 4. Method `[draft]`
 
@@ -96,8 +110,9 @@ Three principles, stated because they decide how the numbers may be read.
   `context/baseline_protocol.md` (commit `83a2b2f`). Each protocol states in
   advance what result would refute the claim it tests.
 - **What each label set is.** Pielach: 26,645 points matched to an
-  independent reference survey — itself the output of a processing chain,
-  over only 28 ten-metre blocks. Inn: 175,650 points inside regions the
+  independent reference survey — the dataset's shipped classes, made by a
+  labelling step the dataset does not document (`related_work.md` M2), over
+  only 28 ten-metre blocks. Inn: 175,650 points inside regions the
   author drew in CloudCompare without looking at any pipeline output.
 
 ## 6. Results `[frozen]`
@@ -125,9 +140,13 @@ On Pielach the elevation rule is not beaten: it scores F1 0.928 against our
 [−0.074, 0.008]. Where elevation separates the classes, it is sufficient,
 and the paper should say so.
 
-### 6.3 Against published label-free methods
+### 6.3 Against label-free baselines
 
-Three external baselines, scored once (§17, figure 7, table T5).
+Three external baselines, scored once (§17, figure 7, table T5). The
+first is a published product. The other two are our own baselines *in the
+spirit of* published designs, not reimplementations of them
+(`related_work.md`, "Reimplementation fidelity"); name them as below and
+never as "Shaker et al." or "Liang et al.".
 
 - **The reference dataset's own published water surface model**, given the
   same 0.30 m headroom our geometry stage has, scores **F1 0.909
@@ -135,23 +154,31 @@ Three external baselines, scored once (§17, figure 7, table T5).
   [−0.023, 0.031]. The pipeline matches the data provider's own surface
   without being given it. With no headroom the same raster scores 0.667.
   Inn has no published surface, so this baseline does not exist there.
-- **A two-component GMM on elevation and reflectance** reaches 0.942
+- **A two-component GMM on elevation and reflectance**, in the spirit of
+  the automatic training-data selection of Shaker et al. (C4) — which
+  instead splits a single elevation or intensity histogram, re-thresholds
+  on elevation and trains a maximum-likelihood classifier — reaches 0.942
   [0.930, 0.953] on Inn and **collapses to F1 0.454 on Pielach**. Its
   components separate bright from dark rather than water from land, and the
   sign of that contrast differs between the sites: on Pielach the component
   it calls water has median reflectance −15.0 dB against −24.0 dB for the
   other, and 43.1% of its water calls stand above 260.75 m, on the banks and
-  in the canopy.
-- **k-means on the normalised waveform** fails on both sites (0.484 and
-  0.451), with and without the published DBSCAN step.
+  in the canopy. That collapse belongs to this GMM, not to C4's design,
+  which leans on elevation and was not run.
+- **k-means on the max-normalised green waveform**, followed by the DBSCAN
+  correction of Liang et al. (C5), fails on both sites (0.484 and 0.451).
+  C5 itself clusters raw infrared amplitude — which max-normalisation
+  removes — and its authors state it does not apply to green-only systems,
+  so this says nothing about C5.
 
 Feeding the GMM's labels to our own model changes little (0.443 on Pielach,
 0.939 on Inn): the head reproduces the labels it is given rather than
 repairing them, which is the same conclusion the ablation reaches (§13).
 
 **No baseline works on both sites, and that is the result.** On any single
-site, however, a simpler published method either matches us (the water
-surface model on Pielach) or beats us on a specific stratum (next section).
+site, however, a simpler label-free method either matches us (the
+provider's published water surface model on Pielach) or beats us on a
+specific stratum (our GMM and k-means baselines; next section).
 
 ### 6.4 Where the method loses
 
@@ -161,7 +188,7 @@ surface model on Pielach) or beats us on a specific stratum (next section).
   *elevation alone* fails, not that our labelling is what fixes it.
 - **Bright shallow water at the bank.** Of 36 points under a few centimetres
   of water, the pipeline calls 3 water; the elevation rule gets all 36, and
-  k-means on the waveform gets 30. The returns are bright and many-peaked,
+  our k-means baseline (B3b) gets 30. The returns are bright and many-peaked,
   the land signature. Diagnosed (§16): 27 of the 32 land calls lie outside
   the water footprint, where geometry is never consulted and both heads say
   land with high confidence; the probability guard inside the footprint
@@ -184,8 +211,12 @@ paper for a practitioner.
   Pielach→Inn AUC 0.43–0.65, Inn→Pielach 0.63–0.73. Reflectance rank does not
   transfer either (0.601). A model fitted for one site should be used only
   there.
-- The shallow-margin failure is physical, not a tuning error: at a few
-  centimetres' depth the surface and bottom echoes merge. A waveform
+- The shallow-margin failure has a physical cause, not a tuning error: in
+  very shallow water the surface and bottom echoes merge (`related_work.md`
+  M6: no SVB surface echo below about 25 cm, the pulse length; C5: "the
+  merge effect in very shallow waters"; W4; pulse about 1.5 ns, M3). That
+  this is why our heads call these points land is our diagnosis (§16), not
+  a cited fact — word it so. A waveform
   clustering sees that case; our learned heads do not. Obvious future work,
   deliberately left untuned because both test sets are now used.
 
@@ -194,16 +225,21 @@ paper for a practitioner.
 To be written into the body, not a footnote.
 
 - Two surveys, one sensor, one season.
-- Pielach's reference is itself the output of a processing chain, over 28
-  ten-metre blocks; the interval is wide and the comparison is to an
-  algorithm, not to ground truth.
+- Pielach's reference is the dataset's shipped classification, over 28
+  ten-metre blocks; how it was made is not documented beyond a labelling
+  tool's name (M2), so the comparison is to a processed product, not to
+  ground truth, and the interval is wide.
 - 94% of the Inn test points lie inside the area of the earlier development
   regions. The labels are independent; the ground is not.
 - The ~39,000 Inn points nobody could label confidently — mostly the
   shoreline strip, 62% within 0.5 m of the water level — are excluded, so
   the hardest margin is missing from every Inn number.
-- The two external reimplementations are built from abstracts, and one was
-  published for an infrared channel.
+- The GMM and k-means baselines are in the spirit of C4 and C5, not their
+  methods: the protocol froze them from abstracts, and the full texts,
+  read afterwards, differ in ways that matter. C4's own design, including
+  its land-depression modification, was not run, and C4's journal text is
+  unread. C5 was published for an infrared channel and excludes green-only
+  systems.
 - The canopy stage still bootstraps from elevation bands.
 - A derivation defect: the Inn energy gate is derived on un-gated grids and
   applied to the noise-gated feature, so it passes 57.0% rather than the

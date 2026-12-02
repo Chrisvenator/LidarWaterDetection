@@ -32,7 +32,7 @@ REPORTS, TABLES, PLOTS = OUT / "reports", OUT / "tables", OUT / "plots"
 
 REF_CLASS_NAMES = {2: "ground", 3: "low_veg", 4: "med_veg", 5: "high_veg",
                    7: "low_noise", 9: "water", 18: "high_noise",
-                   40: "bathy_bottom", 41: "water_surface", 43: "submerged"}
+                   40: "bathy_bottom", 41: "water_surface", 43: "water_column_outlier"}
 OUR_LABEL_NAMES = {0: "land", 1: "water", 2: "uncertain",
                    3: "water_under_canopy", 4: "canopy"}
 MARGIN_FEATURES = ["z", "reflectance_dB", "deep_proba", "z_above_surface", "local_surface_z"]
@@ -186,7 +186,7 @@ eastern ~half of the reference AOI.
 | Water surface vs WSM.tif | median / RMSE | {surf['resid_median']:+.3f} m / {surf['resid_rmse']:.3f} m |
 
 ## Truth class mapping (reference file 03, ASPRS)
-water = {{40 bathy bottom, 41 water surface, 43 submerged}};
+water = {{40 bathy bottom, 41 water surface, 43 water column (outlier), as the dataset uses it}};
 land = {{2 ground, 3/4/5 vegetation}}; noise {{7,18}} excluded.
 Our labels: 0 land, 1 water, 2 uncertain, 3 water-under-canopy, 4 canopy.
 
