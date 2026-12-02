@@ -23,7 +23,7 @@ eastern ~half of the reference AOI.
 | Water surface vs WSM.tif | median / RMSE | +0.321 m / 0.352 m |
 
 ## Truth class mapping (reference file 03, ASPRS)
-water = {40 bathy bottom, 41 water surface, 43 submerged};
+water = {40 bathy bottom, 41 water surface, 43 water column (outlier), as the dataset uses it};
 land = {2 ground, 3/4/5 vegetation}; noise {7,18} excluded.
 Our labels: 0 land, 1 water, 2 uncertain, 3 water-under-canopy, 4 canopy.
 

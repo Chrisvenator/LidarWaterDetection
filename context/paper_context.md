@@ -89,12 +89,12 @@ Strength column: **hard** = measured against human/independent labels,
 | Grid anchoring matters for full-record exports | energy captured **8.0%** → 87% with `grid_origin="first_return"` | `src/diagnostics/verify_ledger.py` → `paper/tables/ledger_checks.json` | **re-measured 2026-11-16**: 7.95% → 87.1% (median over 2,000 probe records, amplitudes as recorded; 1.6% → 97.5% with the noise floor removed). "7.8%" corrected |
 | Noise pedestal corrupts gap/cluster features | `n_gaps` +4.86σ → −0.81σ, `energy_ratio_late` +3.02 → +0.66 with `noise_gate` | `src/diagnostics/verify_ledger.py` → `paper/tables/ledger_checks.json` | **confirmed 2026-11-16** on 20,000 evenly spaced records: `n_gaps` +4.84σ → −0.81σ, `energy_ratio_late` +3.03 → +0.66. Shipped model on Inn: 97.6% water with shipped statistics, 68.3% with site statistics; head agreement 39.8% / 42.5% |
 | Final Inn accuracy, per-site fit | **Base config (all three flags off), fresh fit with current code: 99.4% balanced [99.1, 99.7] vs 180,394 region-labelled points; 96.6% [91.4, 100] vs the 65 picked points.** Same config with the stale 2026-09-06 models every earlier figure used: 97.1% [96.2, 97.9] / 93.1% [86.0, 98.6]. Flags on those stale models (dev-set numbers only): +`resolve_uncertain` 98.5% / 96.6%; +`majority_filter` 99.2% / 98.3%; +`surface_prior` 99.9% / 100% | `src/diagnostics/audit_inn_labels.py` → `runs/Inn_audit_{base,ru,ru_mf,all,refit,refit_all}/audit_labels.json` | **"99.9% vs 208k hand labels" WITHDRAWN.** 208,960 is a row sum over overlapping files; 180,394 unique points. Region labels, not point labels; dev set for all three flags. Base numbers are reportable as "agreement with hand-drawn regions"; intervals are 10 m block bootstrap. See §11 Q1–Q3. **Superseded as the Inn headline by the no-look row below (§15)** |
-| External label-free baselines, both sites | **Pielach: the reference dataset's own published water surface model + 0.30 m scores F1 0.909 [0.854, 0.947] against our 0.911; paired -0.002 [-0.023, 0.031].** Inn A: GMM on elevation + reflectance 0.942 [0.930, 0.953] against our 0.986, paired -0.043 [-0.055, -0.032]; the same GMM beats us on land below the waterline (0.976 against 0.920, paired +0.056 [0.035, 0.072]) and k-means on the waveform gets 30 of 36 bright shallow-margin points where we get 3. B2 on Pielach collapses to 0.454 | `src/diagnostics/evaluate_baselines.py` → `runs/baselines/baseline_results.json`; protocol `context/baseline_protocol.md` (commit 83a2b2f) | **one-shot, protocol frozen first.** The generality claim is externally supported: no baseline works on both sites. But Inn strata C and D are **not** evidence for the sheet bootstrap — a GMM on elevation and reflectance handles them too. B2 and B3 are reimplementations of abstracts. See §17 |
+| External label-free baselines, both sites | **Pielach: the reference dataset's own published water surface model + 0.30 m scores F1 0.909 [0.854, 0.947] against our 0.911; paired -0.002 [-0.023, 0.031].** Inn A: GMM on elevation + reflectance 0.942 [0.930, 0.953] against our 0.986, paired -0.043 [-0.055, -0.032]; the same GMM beats us on land below the waterline (0.976 against 0.920, paired +0.056 [0.035, 0.072]) and k-means on the waveform gets 30 of 36 bright shallow-margin points where we get 3. B2 on Pielach collapses to 0.454 | `src/diagnostics/evaluate_baselines.py` → `runs/baselines/baseline_results.json`; protocol `context/baseline_protocol.md` (commit 83a2b2f) | **one-shot, protocol frozen first.** The generality claim is externally supported: no baseline works on both sites. But Inn strata C and D are **not** evidence for the sheet bootstrap — a GMM on elevation and reflectance handles them too. B2 and B3 are baselines in the spirit of C4 and C5, not reimplementations of them (related_work "Reimplementation fidelity", 2026-12-02). See §17 |
 | Inn no-look test, per-site fit, base config | **98.6% balanced [98.2, 98.9]** strict scoring (abstention wrong for both classes), n = 175,650, 191 blocks, seed 42; seed 43 98.5%. Old scoring (abstention on land = right): 99.5% [99.2, 99.7]. Flags on: 99.7% (dev-era). New-only points (n = 10,826, 59 blocks): 97.1% [95.3, 98.6] | `src/diagnostics/evaluate_inn_testset.py` → `runs/inn_testset/testset_results.json`; protocol `context/inn_testset_protocol.md` (commit fe03abc) | **hard, one-shot, blind labels — but 94% of the points lie in the area of the old development regions, and the unlabelled shoreline strip (39k points) is excluded.** See §15 |
 | Pipeline beats elevation where elevation is wrong | Land 1.6 m below the level (C, n = 2,249, 10 blocks): pipeline land recall 0.920 [0.879, 0.946] / 0.922, elevation 0. Gravel spit at the level (D, n = 2,121, 8 blocks): 1.000 vs 0.040. All points (A): +0.034 [0.007, 0.070]. New-only (B): +0.024 [−0.032, 0.102] | ibid. | **pre-registered criterion met, both seeds (§15).** Limits: C lies wholly inside the old development regions; D is also solved by a bare reflectance cut (0.9995); not separable from elevation on the untouched points (B) |
 | Pipeline misses bright shallow water at the bank | `geometry-water`: 3 of 36 (seed 42), 2 of 36 (seed 43) called water; elevation 36 of 36, bootstrap 21, flags on 5–6 | ibid. | **hard but tiny** (36 points, 3 blocks; a direction, not a rate). **Diagnosed 2026-11-16 (§16):** 27 of 32 land calls are outside the footprint with both heads saying land; only 5–6 are the 0.5 guard of §11 Q5 |
 | Residual error is abstention, not error | de-duplicated: of 7,743 missed water points (of 136,502), 5,518 labelled uncertain, 2,225 land/canopy | `runs/Inn_audit_base/audit_labels.json` | **confirmed** (region labels; original 7,502 / 5,395 / 2,107 double-counted overlaps) |
-| Pielach vs independent reference | point F1 0.931 (IoU 0.872, P 0.923 / R 0.940) on 25.4k coincident hard returns; 2D footprint IoU 0.597 (F1 0.748); water surface +0.32 m vs WSM, RMSE 0.35 m | `validation_results/validation_report.json` | **downgraded, still the best number.** F1 0.931 silently drops our 1,203 uncertain points (778 of them reference water). Counting abstention as a miss: **F1 0.911, P 0.923 / R 0.899, n = 26,645**. All matches fall in 28 ten-metre blocks; block-bootstrap F1 interval [0.842, 0.953] (0.931 version: [0.871, 0.969]). Only 11.4% of our points have a coincident reference return. Reference is OWP+SVB algorithm output, not human truth (§11 Q4–Q5) |
+| Pielach vs independent reference | point F1 0.931 (IoU 0.872, P 0.923 / R 0.940) on 25.4k coincident hard returns; 2D footprint IoU 0.597 (F1 0.748); water surface +0.32 m vs WSM, RMSE 0.35 m | `validation_results/validation_report.json` | **downgraded, still the best number.** F1 0.931 silently drops our 1,203 uncertain points (778 of them reference water). Counting abstention as a miss: **F1 0.911, P 0.923 / R 0.899, n = 26,645**. All matches fall in 28 ten-metre blocks; block-bootstrap F1 interval [0.842, 0.953] (0.931 version: [0.871, 0.969]). Only 11.4% of our points have a coincident reference return. Reference is the dataset's shipped classes: points from the OWP + SVB chain, labelled by a method the dataset does not document beyond "Pix4Dsurvey (point cloud labelling)" (related_work M2) — not field truth (§11 Q4–Q5) |
 | Independent survey points | land control 4/4; water transects 35/42; overall 84.8% (39/46) | `validation_results/`, `survey_validation_report.json` | **confirmed it ran; too small to carry a claim.** Water 35/42, Wilson 95% [0.69, 0.92], but the 42 are 5 transects in a 39 × 22 m patch and all 7 misses are the shallow ends of 3 of them. Land 4/4, Wilson [0.51, 1.00]. 0 of 8 underwater targets fall in the cloud. Use as qualitative support for the margin bias only |
 | Systematic bias | under-call water at shallow/gravel channel margins, consistent across all three validation angles | ibid. | **confirmed and diagnosed** (§11 Q5): it is the 0.5 probability guard, not the z margin or the footprint |
 | Canopy stage | CV macro-F1 0.998, AUC 0.99996; mid-band canopy fraction 0.472; water sanity 0.17% false canopy | `models/canopy_v1/metrics.json` | soft (bootstrap labels). Values match the file (0.9984, 0.99996, 0.4718, 0.0017); re-measuring them needs a fit, so **[NOT REPRODUCIBLE WITHOUT FIT]** beyond the file |
@@ -224,13 +224,14 @@ positioning and baseline candidates are in `context/related_work.md`.** Cite
 from that file only, and only at the level its status mark allows. Per-anchor
 status is appended to each bullet below.
 
-- **Mandlburger and co-workers**, topo-bathymetric UAV LiDAR, RIEGL VQ-840-GL, Pielach. The reference dataset's own authors. Non-negotiable citation, and the closest prior art. **[VERIFY]** exact publications, years, and what they claim about water-surface detection. → *Verified (related_work §1). The 2025 paper and the dataset record do not describe how the reference classes were made; the 2015 paper's rule is "at or below an operator-drawn water-surface model = water". The 2020 sensor paper is confirmed as a record only.*
-- **RIEGL VQ-840-GL** sensor specification, and the **OWP/SVB** (Online Waveform Processing / Surface-Volume-Bottom) processing chain. **[VERIFY]** whether SVB's export behaviour is documented publicly — the paper's central mechanism (the gap/cluster features encode the export format) depends on being able to describe it precisely and fairly. → *Sensor and SVB verified (related_work §2, §3). **No public source documents an "SVB export format".** What is public is the instrument's two waveform recording modes (detection-triggered sample blocks vs. unconditional range-gate section); the claim must be reworded on that basis (related_work S3).*
-- **Full-waveform LiDAR decomposition** — Gaussian decomposition and deconvolution literature. **[VERIFY]** → *Partly verified (related_work §3): bathymetric decomposition papers read; five Elsevier entries (Wagner 2006, Mallet & Bretar 2009, Jutzi & Stilla 2006, Roncat 2011, Wang 2015) confirmed as records only.*
-- **Water-surface and bathymetric-bottom detection** from green-wavelength LiDAR; refraction correction. **[VERIFY]** → *Core verified (related_work §4, §5); Westfeld 2017 record only, Guenther 2000 and Philpot 2019 unverified.*
-- **Label-free / self-supervised point-cloud classification**, masked autoencoders for 1-D signals. **[VERIFY]** → *Core verified at abstract level (related_work §6). A masked autoencoder on full-waveform LiDAR already exists (Ghost-FWL / FWL-MAE, 2026).*
+- **Mandlburger and co-workers**, topo-bathymetric UAV LiDAR, RIEGL VQ-840-GL, Pielach. The reference dataset's own authors. Non-negotiable citation, and the closest prior art. **[VERIFY]** exact publications, years, and what they claim about water-surface detection. → *Verified (related_work §1). The 2025 paper and the dataset record do not describe how the reference classes were made; the 2015 paper's rule is "at or below an operator-drawn water-surface model = water". The 2020 sensor paper is confirmed as a record only.* → *2026-12-02: the 2020 sensor paper (M3) read in full; it documents ~1.5 ns pulses and unconditional range-gate waveform recording on the VQ-840-G.*
+- **RIEGL VQ-840-GL** sensor specification, and the **OWP/SVB** (Online Waveform Processing / Surface-Volume-Bottom) processing chain. **[VERIFY]** whether SVB's export behaviour is documented publicly — the paper's central mechanism (the gap/cluster features encode the export format) depends on being able to describe it precisely and fairly. → *Sensor and SVB verified (related_work §2, §3). **No public source documents an "SVB export format".** What is public is the instrument's two waveform recording modes (detection-triggered sample blocks vs. unconditional range-gate section); the claim must be reworded on that basis (related_work S3).* → *2026-12-02: reworded in CLAUDE.md, §5's failure table, §8, §12 and `paper/draft.md` §3. The paper may say the two surveys' records have the form of the two modes; which mode each survey used is an inference.*
+- **Full-waveform LiDAR decomposition** — Gaussian decomposition and deconvolution literature. **[VERIFY]** → *Partly verified (related_work §3): bathymetric decomposition papers read; five Elsevier entries (Wagner 2006, Mallet & Bretar 2009, Jutzi & Stilla 2006, Roncat 2011, Wang 2015) confirmed as records only.* → *2026-12-02: second attempt (indexes, repositories, author copies) found no legitimate readable copy; still records only. Background, not blocking.*
+- **Water-surface and bathymetric-bottom detection** from green-wavelength LiDAR; refraction correction. **[VERIFY]** → *Core verified (related_work §4, §5); Westfeld 2017 record only, Guenther 2000 and Philpot 2019 unverified.* → *2026-12-02: Philpot 2019 record verified (content not read); Guenther 2000 located at DTIC but unreadable (403). The shallow-water merge limit that `paper/draft.md` §6.4 and §7 call physical is cited to M6, C5, W4 and M3, all read in full (related_work R3 note).*
+- **Label-free / self-supervised point-cloud classification**, masked autoencoders for 1-D signals. **[VERIFY]** → *Core verified at abstract level (related_work §6). A masked autoencoder on full-waveform LiDAR already exists (Ghost-FWL / FWL-MAE, 2026).* → *2026-12-02: Ghost-FWL read in full in the CVPR 2026 proceedings (pp. 17164–17173, ten authors confirmed); Lee 2013 (pseudo-labelling) read in full.*
 - **Domain shift and negative transfer** in remote sensing; site-relative normalisation. **[VERIFY]** → *Verified at abstract level (related_work §7); nothing found on site-relative normalisation of waveform features. A river point-cloud model that does transfer to an unseen river exists (Paul et al. 2025).*
-- **ASPRS LAS classification** classes used by the reference (40 bathy bottom, 41 water surface, 43 submerged, 9 water). **[VERIFY]** against the LAS spec version in use. → *Verified (related_work §8): 9 = LAS 1.4 R16; 40/41/43 = Topo-Bathy Lidar Domain Profile, 17 July 2013. The dataset uses 43 for "water colum (outlier)", not the profile's "submerged object" — correct the wording here.*
+- **ASPRS LAS classification** classes used by the reference (40 bathymetric point / river bottom, 41 water surface, 43 water column (outlier) as the dataset uses it, 9 water). **[VERIFY]** against the LAS spec version in use. → *Verified (related_work §8): 9 = LAS 1.4 R16; 40/41/43 = Topo-Bathy Lidar Domain Profile, 17 July 2013. The dataset uses 43 for "water colum (outlier)", not the profile's "submerged object".* → *2026-12-02: wording corrected here, in `validation_results/` and in the two evaluation scripts' labels.*
+- **Closest prior art: C4 and C5** (added 2026-12-02; related_work C4, C4a, C4b, C5, "Reimplementation fidelity"). → *C5 read in full. C4's journal text is closed; its complete abstract, its open conference precursor (C4a) and its companion paper (C4b) were read in full. Both papers' methods differ from our B2 and B3 in ways that matter (§17). C4a already classifies land/water without hand labels from a single 532 nm channel, so the Positioning claim was rewritten. **C4's body remains unread and holds a land-depression modification**: the one open item that bears on the paper's claims.*
 
 ---
 
@@ -244,7 +245,7 @@ mechanism:
 
 | Failure | Mechanism | Generalisable lesson |
 |---|---|---|
-| Grid anchored at `times[0]` captured 7.8% of energy | SVB stores samples around echoes; full-range-gate stores everything | Waveform features must be anchored to a *detected* return, not a record start |
+| Grid anchored at `times[0]` captured 8.0% of energy | Pielach's records hold short sample blocks around echoes, Inn's a contiguous range-gate section — the instrument's two recording modes (related_work S3, M3, M6); which mode each survey used is inferred from the data, not documented | Waveform features must be anchored to a *detected* return, not a record start |
 | Energy gate passed 0.78% of points | Fixed 30-bin window sized to a 60-bin pulse; Inn's pulses span 153 bins | Window-based features need pulse-length normalisation, not threshold rebasing |
 | Gap/cluster features went flat | 80% of a full record is above-zero digitiser noise | Noise gating is a precondition, not a refinement |
 | Reflectance excluded by design | dB scale is a scanner/survey property | Dimensionless-by-design can discard the dominant signal; per-site inclusion is the fix |
@@ -260,10 +261,10 @@ model is worse than a noisy one.
 1. **n = 2 surveys. — OPEN, and now fixed as a constraint.** Only Pielach and
    Inn exist; the course datasets A1–A6 have been deleted and are not
    candidates. This is a **two-survey study**. Every transfer claim must read
-   "between these two exports"; `context/cross_site_transfer.md` §7 already
-   concedes this. The 2026-11-11 re-measurement (§12) sharpens it: export
-   format, instrument settings (echo width 69 vs 3 samples, truncated range
-   gate) and site are confounded, and harmonising the export alone did not
+   "between these two surveys" (whose waveform records differ in form — related_work S3); `context/cross_site_transfer.md` §7 already
+   concedes this. The 2026-11-11 re-measurement (§12) sharpens it: waveform
+   recording mode, instrument settings (echo width 69 vs 3 samples, truncated range
+   gate) and site are confounded, and harmonising the record format alone did not
    restore transfer, so with two surveys the cause of the failure cannot be
    named. A third site remains the highest-value missing asset, and it
    would have to be newly acquired.
@@ -273,7 +274,8 @@ model is worse than a noisy one.
    matches (Pielach) and the hand-drawn regions (Inn), with 10 m block
    intervals; pipeline labels appear only as a marked secondary column.
    Within-site AUC on Pielach falls from 0.989 to 0.890 [0.806, 0.946].
-   Still open: Pielach's reference is 28 blocks of algorithm output, and
+   Still open: Pielach's reference is 28 blocks of processed, undocumented
+   classification (related_work M2), and
    Inn's regions are easy interiors drawn from reflectance and geometry, so
    neither is a blind test set.
 3. **Inn label sets. — RESOLVED as a question, and the answer is bad.** The
@@ -352,11 +354,16 @@ Done (continued):
       above.
 
 Open:
-- [ ] Verify every citation via `research` (§6). 7 of the sources were read
-      in full, 36 as abstracts, 20 are bibliographic records only
-      (`context/related_work.md`). The ones the paper leans on must be read
-      before submission, C4 and C5 above all: §17's B2 and B3 are
-      reimplementations of their abstracts.
+- [ ] Verify every citation via `research` (§6). Updated 2026-12-02:
+      C5, M3, L4 and Lee 2013 now read in full, C4's precursor and
+      companion read in full, C4's abstract complete. Every anchor the
+      paper leans on is verified **except the body of C4**, which holds a
+      land-depression modification bearing on Inn stratum C; it needs
+      library access. Still records only, all background: W2–W2d, W8, R1,
+      C2, C14, C15, Point-BERT, Audio-MAE, Höfle & Pfeifer 2007, Wagner
+      2010; Guenther 2000 unread. §17's B2 and B3 are *not*
+      reimplementations of C4 and C5 (related_work "Reimplementation
+      fidelity"); the wording is fixed in §17.
 - [ ] Choose venue — **[VERIFY]** scope and format: *ISPRS Journal*, *Remote
       Sensing of Environment*, *IEEE TGRS*, MDPI *Remote Sensing*, or ISPRS
       Archives.
@@ -365,7 +372,7 @@ Open:
       elevation; the unlabelled shoreline strip is excluded; E fails, and a
       label-free baseline gets it (§17); Pielach does not beat elevation and
       only matches the published water surface model; C and D are not
-      evidence for the bootstrap; reference is algorithm output on 28
+      evidence for the bootstrap; reference is a processed product on 28
       blocks.
 - [ ] Data and code availability statement. The paper's numbers need
       `runs/ablation/`, `runs/inn_testset/`, `pointclouds/` and `data/`,
@@ -507,7 +514,8 @@ the guard to 0.4 / 0.3 / 0.2 recovers 854 / 1,140 / 1,243 reference-water
 points and converts 224 / 489 / 681 reference-land points to water; F1 moves
 0.911 → 0.931 / 0.932 / 0.931. Choosing the guard on these matches would be
 fitting to the only independent reference. And the reference at the margin is
-itself OWP+SVB output: bright returns at the waterline may be wet gravel that
+itself a processed product (OWP + SVB points, classes made by an undocumented
+labelling step, related_work M2): bright returns at the waterline may be wet gravel that
 the reference over-calls. Not adjudicable without field truth.
 
 **Ledger summary.**
@@ -573,7 +581,7 @@ agrees cleanly across sites.
 > re-exporting both surveys in a common echo-window format restores it.
 > Reflectance rank does not transfer either. Per-site fitting is therefore
 > required for these data. The cause is not identified: the recordings differ
-> in export, in echo width and range gate, and in the rivers themselves, and
+> in waveform recording mode, in echo width and range gate, and in the rivers themselves, and
 > two surveys cannot separate these.
 
 What must go: "because the strongest features encode the export format",
@@ -1174,9 +1182,15 @@ where `z <= WSM + tol`, no cell means land; tolerances 0.00 m (B1a) and
 standardised elevation and reflectance, water = lower median z (B2a), and
 the same labels through our own XGBoost head (B2b). B3 = k-means on the
 normalised waveform grid (B3a), plus the DBSCAN noise step (B3b). B2 and B3
-are reimplementations of designs read as abstracts only
-(`context/related_work.md` C4, C5); B3 was published for an infrared
-channel and is run here on green waveforms. B1 has no Inn equivalent, as
+are label-free baselines **in the spirit of** C4 and C5, not
+reimplementations of them (`context/related_work.md`, "Reimplementation
+fidelity", 2026-12-02): B2 is a joint 2-D GMM on elevation and
+reflectance, where C4's design splits one 1-D histogram, re-applies an
+elevation threshold and trains a maximum-likelihood classifier; B3 clusters
+the max-normalised green waveform, where C5 clusters the raw infrared
+maximum amplitude, a feature the normalisation removes. Only B3b's DBSCAN
+correction step follows C5. C5's authors state their method does not apply
+to green-only systems. B1 has no Inn equivalent, as
 Inn has no published water surface.
 
 ### Results
@@ -1228,7 +1242,8 @@ Paired against our pipeline on A: B2a -0.043 [-0.055, -0.032], B2b -0.047
 ### What this adds to the paper
 
 - **The generality claim now has external support, and it is the main
-  result.** No baseline works on both sites. B1 exists only on Pielach.
+  result.** None of the baselines run here works on both sites (B2 and B3
+  are in the spirit of C4 and C5, not their methods; see Limits). B1 exists only on Pielach.
   B2 reaches 0.942 on Inn and collapses to 0.454 on Pielach. B3 fails on
   both. Our one configuration is 0.911 and 0.986.
 - **Why B2 collapses on Pielach** (measured 2026-12-02, same script's
@@ -1248,18 +1263,98 @@ Paired against our pipeline on A: B2a -0.043 [-0.055, -0.032], B2b -0.047
   learned heads do not. Concrete direction for future work. **Do not tune
   on it** — both test sets are now used.
 - **Honest summary of the comparison:** across both sites our configuration
-  is the only one that works everywhere, but on any single site a simpler
-  published method either matches it (B1b on Pielach) or beats it on a
-  specific stratum (B2a on Inn C, B3b on Inn E). The paper must say this.
+  is the only one of the methods run here that works everywhere, but on any
+  single site a simpler label-free method either matches it (B1b, the
+  provider's published surface, on Pielach) or beats it on a specific
+  stratum (B2a on Inn C, B3b on Inn E). B2a and B3b are our own baselines
+  in the spirit of C4 and C5, not those papers' methods. The paper must say
+  this.
 
 ### Limits of this comparison
 
-- B2 and B3 are our reading of abstracts, not reproductions; a reviewer may
-  say we implemented them badly. State the abstract-only limitation, cite
-  C4 and C5, and ship the implementation.
-- B3 was designed for an infrared channel.
+- **B2 and B3 are not C4 and C5** (rewritten 2026-12-02 after reading C5
+  and C4's precursor in full; related_work "Reimplementation fidelity").
+  The protocol froze them from abstracts, and the full texts show they
+  differ in ways that change performance. B2 uses a joint 2-D GMM on
+  elevation *and* reflectance with no elevation re-threshold and no
+  maximum-likelihood classifier; C4's design splits one histogram
+  (elevation or intensity, chosen per site), re-thresholds on elevation,
+  and classifies with elevation among the features — so it would lean on
+  elevation, and **B2's Pielach collapse must not be attributed to C4.**
+  B3 clusters the max-normalised waveform, which removes amplitude, the one
+  feature C5 selects, and names clusters by elevation; only its DBSCAN step
+  follows C5. **B3's failure must not be attributed to C5**, nor its 30 of
+  36 on Inn E credited to it. Describe them as "a GMM on elevation and
+  reflectance, in the spirit of C4" and "k-means on the normalised green
+  waveform with C5's DBSCAN correction". Not re-run: protocol frozen, both
+  test sets used.
+- C5's method rests on water absorbing 1064 nm at the surface; its authors
+  state it is "not applicable to green-only ALB systems". Even an exact
+  reimplementation on green waveforms would be outside its stated scope.
+- The objection "you did not run C4" stays open. C4's journal text, which
+  includes a land-depression modification, has not been read.
 - B1 is only possible where the provider publishes a water surface, which is
   precisely the labelled-input case our method avoids.
 - Both evaluation sets had been used once before this comparison; the
   baselines were scored on them once, with no tuning, but they are no longer
   untouched ground for anything that follows.
+
+---
+
+## 18. Citation pass (2026-12-02)
+
+Branch `citations`. No fit, no pipeline or config change, no number
+changed, nothing re-scored. Sources and access URLs: `context/related_work.md`
+(entries marked "re-checked 2026-12-02", and "Reimplementation fidelity").
+
+**Read in full for the first time:** C5 (Liang et al. 2021), M3
+(Mandlburger et al. 2020, the sensor paper), L4 (Ghost-FWL, CVPR 2026
+proceedings), Lee 2013 (pseudo-label), and two open papers by C4's authors
+— C4a, the 2018 ISPRS Archives precursor, and C4b, the 2019 SLIER paper.
+C4's own abstract is now complete. **C4's journal body could not be
+opened** (closed access, no repository copy).
+
+**What changed, and why:**
+- **§17 wording.** B2 and B3 were described as reimplementations of C4 and
+  C5 read as abstracts. Full texts show they are not: C4's design splits a
+  single elevation-or-intensity histogram, re-thresholds on elevation and
+  trains a maximum-likelihood classifier with elevation among its features;
+  B2 is a joint GMM on elevation and reflectance and nothing else. C5
+  clusters raw infrared maximum amplitude; B3 clusters the max-normalised
+  green waveform, which removes amplitude. §17's "What was run", "What this
+  adds", "Honest summary" and "Limits" now say "in the spirit of" and
+  forbid attributing B2's or B3's results to C4 or C5. No number moved.
+- **Positioning (related_work).** The claim that label-free green-channel
+  water/land classification is new does not survive C4a, which did it on
+  a 532 nm channel at a river site. Rewritten: what is left is green
+  *full waveforms*, labels without a site-wide elevation threshold (a
+  design difference, not a shown advantage), one configuration derived per
+  survey that works on both surveys where the baselines run here do not,
+  and the evaluation.
+- **C4 and land below the water level.** C4b states that C4 reports a
+  modification "if a land depression is found in the near shore region".
+  This is the case of Inn stratum C. Its content is unknown; it is the one
+  open citation item that bears on the claims (§9).
+- **Shallow-water limit.** The draft's "the surface and bottom echoes
+  merge" now has citations read in full: M6 (no SVB surface echo below
+  about 25 cm), C5 ("merge effect in very shallow waters"), W4, M3 (pulse
+  about 1.5 ns). That this is *why* our heads call Inn E land remains our
+  diagnosis (§16), not a cited fact.
+- **"SVB export format"** removed from CLAUDE.md, §5's failure table, §8
+  and §12, and from `paper/draft.md` §3, replaced by the two documented
+  recording modes (M3, M6) and the statement that which mode each survey
+  used is inferred from the records.
+- **"Reference is OWP+SVB algorithm output"** (§3 ledger row, §8, §9, §11)
+  softened: the dataset documents its points as OWP + SVB but its
+  classification only as "Pix4Dsurvey (point cloud labelling)" (M2), so
+  the reference is a processed product of undocumented method, neither
+  pure algorithm output nor field truth.
+- **Class 43** described as the dataset uses it, "water column (outlier)",
+  in §6, `validation_results/README.md`, the class-name label of
+  `validation_results/tables/reference_class_histogram.csv` and the two
+  evaluation scripts that write or describe it. Counts unchanged; 43 is
+  still scored as water.
+- **T5 caption** in `scripts/make_paper.py` no longer says "reimplementations
+  of designs read as abstracts only".
+
+**§9 citation box: still unticked**, for C4's body alone.

@@ -14,7 +14,8 @@ Pipeline:
   5. Top-down plots so the water annotation can be inspected visually.
 
 Reference truth (file 03, topo-bathy classified LAZ), ASPRS classes:
-  water = {40 bathymetric bottom, 41 water surface, 43 submerged object}
+  water = {40 bathymetric bottom, 41 water surface, 43 water column (outlier) — the dataset's use, not the
+           Topo-Bathy profile's "submerged object"}
   land  = {2 ground, 3/4/5 low/med/high vegetation}
   noise = {7, 18}  -> excluded
 

@@ -798,8 +798,10 @@ def table_baselines(r: Results) -> None:
         "paper_context.md section 17. Pielach: F1 on the Mandlburger matches. Inn: strict "
         "balanced accuracy (A, B) or recall (C, D, E), seed 42, no-look labels.",
         "B1 is the reference dataset's own published water surface model; it exists only "
-        "on Pielach. B2 and B3 are reimplementations of designs read as abstracts only "
-        "(related_work.md C4, C5), and B3 was published for an infrared channel.",
+        "on Pielach. B2 and B3 are label-free baselines in the spirit of C4 and C5, not "
+        "reimplementations of them (related_work.md, Reimplementation fidelity): B2 is a "
+        "joint GMM on elevation and reflectance, B3 clusters the max-normalised green "
+        "waveform; C5 was published for an infrared channel.",
         "Inn E is 36 points in 3 blocks: a count, not a rate.",
     ])
 

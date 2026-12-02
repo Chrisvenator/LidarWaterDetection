@@ -1,6 +1,10 @@
 # Related work, baselines and venue — verified source list
 
-Compiled 2026-11-16. Access date for every URL below is 2026-11-16.
+Compiled 2026-11-16. Access date for every URL below is 2026-11-16 unless an
+entry says **(re-checked 2026-12-02)**, in which case that is the access date
+of every URL in that entry. The 2026-12-02 pass (branch `citations`) read C4's
+open conference precursor and companion paper, C5, M3, L4 and Lee 2013 in
+full, and added "Reimplementation fidelity (2026-12-02)" at the end.
 This file feeds `context/paper_context.md` §6. Nothing in it was written from
 memory: memory supplied search leads, and every entry states what was actually
 opened.
@@ -109,11 +113,29 @@ readme and the paper say 2024. That is a typo in the record.
 **M3. Mandlburger, G., Pfennigbauer, M., Schwarz, R., Flöry, S., Nussbaumer,
 L. (2020). Concept and Performance Evaluation of a Novel UAV-Borne
 Topo-Bathymetric LiDAR Sensor. *Remote Sensing* 12(6), 986. DOI
-10.3390/rs12060986.** BIBLIOGRAPHIC ONLY — content UNVERIFIED (Crossref
-confirms the record; mdpi.com returned 403 and no index held the abstract).
-Per its title this is the sensor-concept paper for the VQ-840-G family; M5
-cites it for the sensor. Read it before attributing any specification to it;
-use the datasheet (S1) for numbers.
+10.3390/rs12060986.** VERIFIED (full text) **(re-checked 2026-12-02)** —
+https://mdpi-res.com/d_attachment/remotesensing/remotesensing-12-00986/article_deploy/remotesensing-12-00986.pdf
+(the publisher's PDF; mdpi.com itself still returns 403).
+
+The sensor-concept and first-evaluation paper for the **VQ-840-G** (the
+2020 model; our surveys used the later VQ-840-GL, so cite it for the
+instrument family and the datasheet S1 for VQ-840-GL numbers). Quotable:
+the scanner "comprises a frequency-doubled IR laser, emitting pulses with
+about 1.5 ns pulse duration at a wavelength of 532 nm and at a PRR of
+50–200 kHz"; beam divergence selectable 1–6 mrad, receiver iFOV 3–18 mrad;
+Palmer scanner, elliptical pattern. On waveform storage the abstract says
+the instrument "features online waveform processing and additionally stores
+the full waveform within the entire range gate for waveform analysis in
+post-processing", and §3 says "For every laser shot, sample blocks with a
+length of up to 75 m are stored unconditionally, i.e., without employing any
+target detection" (the PDF's text layer interleaves this sentence with a
+figure caption; the reading above is the only consistent one). Test data:
+two ponds and a 500 m section of the Pielach; maximum penetration two Secchi
+depths; on land 1–3 mm noise and 2–3 cm absolute accuracy; underwater
+maximum deviation 7.8 cm, with a depth-dependent bias attributed to
+multi-path in turbid water (Secchi depth 1.1 m). It does not classify water
+and land. Relation: the citation for the sensor and for unconditional
+waveform recording (see S3).
 
 **M4. Mandlburger, G., Pfennigbauer, M., Pfeifer, N. (2013). Analyzing near
 water surface penetration in laser bathymetry — A case study at the River
@@ -276,6 +298,10 @@ Public, and quotable:
   for every laser shot without employing any target detection."
 - M1: OWP uses "a reduced set of the recorded waveforms around signal peaks";
   SVB needs "an extended record of the reflected laser pulse".
+- M3 (2020, VQ-840-G, read 2026-12-02): the instrument "stores the full
+  waveform within the entire range gate", and "for every laser shot, sample
+  blocks with a length of up to 75 m are stored unconditionally". This is
+  the same recording mode M6 describes, from the sensor paper itself.
 - SVB itself is published in detail (W3, W4 below).
 
 Not public, as far as this search found:
@@ -312,6 +338,17 @@ OpenAlex). Decomposes a return waveform into Gaussian components, initialised
 from inflection points of a smoothed copy and optimised by
 Levenberg–Marquardt; demonstrated on LVIS data. The foundational Gaussian
 decomposition citation.
+
+**W2–W2d and W8, re-checked 2026-12-02: still BIBLIOGRAPHIC ONLY.** Tried:
+Semantic Scholar and OpenAlex APIs (records and author lists confirmed, no
+abstract held for any of the five); ScienceDirect (HTTP 403); the
+repository copies OpenAlex lists — HAL `hal-02381418` for W2b (HAL's API
+confirms the record, no file and no abstract; the web page is behind a bot
+wall), Fraunhofer Publica for W2c (bot wall), PolyU `10397/14831` for W8
+(item withdrawn); CORE for W2b (403); TU Wien repositum search for W2 and
+W2d (HTTP 416). No legitimate copy could be opened. They are background for
+full-waveform decomposition only: cite for existence, or replace by W1 and
+W3–W7, which are verified.
 
 **W2. Wagner, W., Ullrich, A., Ducic, V., Melzer, T., Studnicka, N. (2006).
 Gaussian decomposition and calibration of a novel small-footprint
@@ -415,10 +452,45 @@ General review; states green lasers reach about three Secchi depths.
 
 **R3. Guenther, G. C., Cunningham, A. G., LaRocque, P. E., Reid, D. J.
 (2000). Meeting the accuracy challenge in airborne lidar bathymetry. Proc.
-20th EARSeL Symposium, Dresden.** UNVERIFIED — no DOI, not opened; known only
-from M1's reference list. **Philpot, W. (ed.) (2019). Airborne Laser
-Hydrography II. Cornell University Library, hdl.handle.net/1813/58722.**
-UNVERIFIED — listed in M1's references, not opened.
+20th EARSeL Symposium, Dresden.** UNVERIFIED **(re-checked 2026-12-02)** —
+no DOI. The record is now confirmed twice over: in M1's reference list and in
+C5's (read in full), which gives "Proceedings of the 20th EARSeL Symposium:
+Workshop on Lidar Remote Sensing of Land and Sea, Dresden, Germany, 16–17
+June 2000; pp. 1–27". A copy exists at the US DTIC
+(https://apps.dtic.mil/sti/pdfs/ADA488934.pdf) but returned HTTP 403 to
+both automated fetchers; content not read. **Philpot, W. (ed.) (2019).
+Airborne Laser Hydrography II. Cornell University Library (eCommons), DOI
+10.7298/4sb5-8434, hdl.handle.net/1813/58722.** VERIFIED (record and
+publisher description; chapters 4 and 5 opened, not read in full)
+**(re-checked 2026-12-02)** — record via
+https://ecommons.cornell.edu/server/api/pid/find?id=hdl:1813/58722; chapter 4
+("Basic Concepts and System Design", Feygels, Kopilevich, Kim, LaRocque,
+Pe'eri, Philpot) and chapter 5 ("Basic Concepts in Data Processing",
+Feygels, Kopilevich, Kim, Wang) downloaded from the same repository. The
+description calls it the update of Guenther's 1985 "Blue Book", written by
+over 16 authors. A keyword search of chapters 4 and 5 found no single
+sentence stating the shallow-water limit in a form fit to quote (chapter 4:
+narrow-beam systems "can typically acquire depth measurement in extremely
+shallow water areas from the shoreline to 4 m"; chapter 5: in shallow water
+bottom reflectance can be extracted "provided that the bottom return can be
+decoupled from the volume scattering"). Cite it as general background, not
+for the merge limit.
+
+**The shallow-water limit (surface and bottom echoes merging) — what to
+cite.** `paper/draft.md` §6.4 and §7 call the shallow-margin failure
+physical. Three verified sources support the physics, none of them R3:
+- **M6** (full text): no SVB surface echo is resolvable where the depth is
+  below the pulse length, about 25 cm.
+- **C5** (full text, 2026-12-02): "green laser waveforms are significantly
+  influenced by the merge effect in very shallow waters", citing Pe'eri &
+  Philpot (2007), *IEEE TGRS* 45(5), 1217–1223 (record only, not opened).
+- **W4** (full text): SVB was designed for water shallower than 2 m, where
+  surface and bottom echoes are hard to separate.
+- **M3** (full text) gives the pulse duration, about 1.5 ns, which is what
+  sets that depth scale.
+These support "surface and bottom echoes merge in very shallow water". They
+do not show that this is *why our models* call the Inn E points land; that
+is our diagnosis (§16 of `paper_context.md`) and must be worded as such.
 
 Refraction correction as applied to the reference data is described in M1
 (Snell's law at a gridded water-surface model, OPALS Snellius, citing M5).
@@ -463,29 +535,168 @@ elevation separates the classes.
 **C4. Shaker, A., Yan, W. Y., LaRocque, P. E. (2019). Automatic land-water
 classification using multispectral airborne LiDAR data for near-shore and
 river environments. *ISPRS J. Photogramm. Remote Sens.* 152, 94–108. DOI
-10.1016/j.isprsjprs.2019.04.005.** VERIFIED (abstract only, and truncated;
-Crossref for the record, Semantic Scholar for the abstract). Proposes "two
-automatic training data selection methods": a Gaussian mixture model on the
-elevation/intensity histogram, and a scan-line intensity-elevation ratio;
-the selected samples then train a classifier on multispectral (Optech Titan)
-intensity features. Relation: **the closest published analogue to our
-bootstrap-then-train design** — automatic training labels from elevation and
-intensity, then a supervised model, for land/water. It uses three-wavelength
-topographic LiDAR, not green waveforms; the truncated abstract did not show
-its accuracy or how it treats land below the water level. Read the full paper
-before the draft: it is the work a reviewer is most likely to hold against a
-"label-free bootstrap is new" claim.
+10.1016/j.isprsjprs.2019.04.005.** VERIFIED (abstract only, now complete;
+journal full text NOT read) **(re-checked 2026-12-02)**. The full abstract
+came from the Semantic Scholar API
+(https://api.semanticscholar.org/graph/v1/paper/DOI:10.1016/j.isprsjprs.2019.04.005);
+Unpaywall and OpenAlex list no open copy; ScienceDirect and ResearchGate
+returned 403; the PolyU research portal
+(https://research.polyu.edu.hk/en/publications/automatic-land-water-classification-using-multispectral-airborne-/)
+holds the record only. Two open papers by the same three authors were read
+in full instead, and are entered as **C4a** and **C4b** below; what C4 itself
+contains beyond its abstract is marked as such.
+
+From the abstract (verbatim fragments): "Two automatic training data
+selection methods are proposed. The first method utilizes Gaussian mixture
+model (GMM) to split preliminarily the land and water region based on the
+elevation/intensity histogram, and the second method is developed based on
+the use of scan line intensity-elevation ratio (SLIER)." Then "various
+LiDAR-derived feature sets, particularly based on the multispectral LiDAR
+intensity, are constructed in order to serve as an input for the
+log-likelihood classification model. Two optional post-classification
+enhancements can be implemented to further adjust the misclassified data
+points." Data: "four Optech Titan datasets collected for different
+near-shore and river environments that are located nearby Lake Ontario";
+result: "an overall accuracy better than 96% was achieved in most of the
+cases". Motivation: multispectral LiDAR can "minimize the involvement of
+manual intervention and reduce the use of supplementary information or
+ancillary data".
+
+**C4a. Yan, W. Y., Shaker, A., LaRocque, P. E. (2018). Water mapping using
+multispectral airborne LiDAR data. *ISPRS Archives* XLII-3, 2047–2052. DOI
+10.5194/isprs-archives-XLII-3-2047-2018.** VERIFIED (full text)
+**(re-checked 2026-12-02)** —
+https://isprs-archives.copernicus.org/articles/XLII-3/2047/2018/isprs-archives-XLII-3-2047-2018.pdf
+
+The conference precursor of C4: same authors, same Titan sensor, same two
+training-data methods, same log-likelihood classifier and two
+post-classification steps, tested on two of the Lake Ontario datasets. It
+describes the method C4's abstract names, so it is the best available
+description of C4's design — but it is not C4, and C4 may differ in detail.
+What it does, quoted:
+- *GMM step.* "Depending on the study area and the dataset, either the
+  'intensity' or 'z-coordinate' field is used to generate the intensity or
+  elevation histogram" of a user-chosen core channel. "The number of Gaussian
+  components being fitted can be determined using ... (BIC), ... (AIC), or
+  manual input." The first two components "should in most cases represent
+  the water surface and the land surface" and are split at "the intersection
+  of the two adjacent Gaussian components"; points "with value lower than
+  this identified threshold ... are preliminarily identified as water
+  bodies". So it is a **one-dimensional** GMM on **one** histogram, either
+  elevation or intensity, chosen per dataset, and water is the low side of
+  that one variable.
+- *Elevation re-threshold.* "Then a preliminary classification can be
+  conducted using the elevation value, regardless of data training method 1
+  or 2": water if `z < mean_w + 2 sd_w` of the preliminary water points,
+  land otherwise (its eq. 3).
+- *Classifier.* Features per point: "elevation, elevation variation,
+  intensity, intensity variation, number of returns, and three NDFIs"
+  (normalised differences of the channels' intensities), z-scored; "a
+  maximum likelihood classification" with a Gaussian class model; optional
+  bagging with majority vote.
+- *Post-classification.* A 3-D majority filter, and an elevation step that
+  relabels land below `mean_w + a sd_w` as water, `a` from 0.5 to 2.
+- *Data and accuracy.* Bowmanville (shore; SLIER method) and Rouge River
+  (river; GMM on the **532 nm channel's intensity histogram**, because the
+  1550 and 1064 nm channels had too few returns over the river). Reference:
+  boundaries digitised on aerial photos. Bowmanville over 97.1%; Rouge River
+  59.3% with all returns, 93.9% with last returns, 96.5% with the elevation
+  post-step; "if only the channel 3's intensity and elevation were used ...
+  92.9% and 96%". The authors note "a significant elevation difference
+  between the land and water region" at Bowmanville.
+- *Land below the water level.* Not handled in C4a; its future work lists
+  "shore with land depression". The elevation re-threshold and the
+  post-classification elevation step would both call such land water.
+
+**C4b. Yan, W. Y., Shaker, A., LaRocque, P. E. (2019). Scan Line
+Intensity-Elevation Ratio (SLIER): An Airborne LiDAR Ratio Index for
+Automatic Water Surface Mapping. *Remote Sensing* 11(7), 814. DOI
+10.3390/rs11070814.** VERIFIED (full text, searched for C4-related passages
+only) **(re-checked 2026-12-02)** —
+https://mdpi-res.com/d_attachment/remotesensing/remotesensing-11-00814/article_deploy/remotesensing-11-00814.pdf.
+The companion paper, citing C4 as "submitted". Two statements about C4: the
+GMM method splits "the elevation histogram for estimating land and water",
+and users must "define manually or utilize model selection methods (such as
+the Akaike information criterion or Bayesian information criterion) to input
+the number of components"; and, after the elevation re-threshold, "such a
+strategy of water surface estimation can be modified if a land depression is
+found in the near shore region; details are reported in Shaker et al.
+[C4]". **So C4 does report a modification for land lying below the water
+surface. What it is, and how well it works, is in the journal text, which
+was not read.**
+
+Relation (revised 2026-12-02): **the closest published analogue to our
+bootstrap-then-train design, and closer than the 2026-11-16 entry said.** It
+selects land/water training labels automatically, with no hand labels, then
+trains a supervised classifier. In C4a it was run on the 532 nm channel's
+intensity alone at one river site. So "label-free land/water classification
+from a single green channel" is published. What differs from ours: (1) its
+labels come from a histogram split of one variable followed by an
+elevation threshold, so a site-wide elevation cut decides them; ours use
+no site-wide elevation threshold, only each cell's position relative to its
+own dense sheet. (2) Elevation is a classifier feature and a
+post-classification rule; our learned heads see no elevation (our geometry
+stage does compare points with a local water surface). (3) It uses discrete-return attributes of a
+topographic multispectral sensor, not sampled green waveforms. (4) The user
+chooses per dataset between GMM and SLIER, between the elevation and the
+intensity histogram, all or last returns, the number of components, and the
+optional steps; ours derives its settings from four measurements of the
+cloud. (5) C4 has a land-depression modification we have not read.
 
 ### 5b. Waveform-based and machine-learning classifiers
 
 **C5. Liang, G., Zhao, X., Zhao, J., Zhou, F. (2021). Feature Selection and
 Mislabeled Waveform Correction for Water–Land Discrimination Using Airborne
 Infrared Laser. *Remote Sensing* 13(18), 3628. DOI 10.3390/rs13183628.**
-VERIFIED (abstract only; Crossref, OpenAlex). Unsupervised: K-means on
-infrared waveform features combined with DBSCAN on spot positions to correct
-mislabelled waveforms; waveform amplitude is the best single feature; CZMIL
-data. Relation: label-free water/land discrimination from waveform clustering
-already exists, for the infrared channel.
+VERIFIED (full text) **(re-checked 2026-12-02)** —
+https://mdpi-res.com/d_attachment/remotesensing/remotesensing-13-03628/article_deploy/remotesensing-13-03628.pdf
+(also served at https://www.mdpi.com/2072-4292/13/18/3628/pdf; 21 pages).
+
+What it does, from the text:
+- *Data.* Optech CZMIL, coastal waters of Qinshan Island (Yellow Sea), 27
+  December 2014; 1,011,132 waveforms "collected in the IR channel" (1064
+  nm), 192 samples each. Green waveforms are not used.
+- *Features.* Each raw IR waveform is first split into "pulse-return and
+  non-pulse-return waveforms" by a separate noise-separation method (their
+  ref. 32). Four scalars are taken from the pulse return: **maximum
+  amplitude** (`A_i = max x_j`), FWHM, area (integral) and width. Each is
+  clustered alone, then five combinations, all with k-means. Overall
+  accuracy: amplitude 99.48%, FWHM 86.31%, area 99.35%, width 95.11%;
+  no combination beats amplitude alone. "Waveform amplitude is the optimal
+  feature." The clustered quantity is therefore **one raw scalar per
+  waveform**, not the sampled waveform.
+- *k-means.* k = 2; "Randomly select two points from X as the initial
+  centroids", iterate to stability. No restarts are mentioned. How a cluster
+  is named water is **not stated as a rule**; the reported centroids are
+  331 (water) and 851.2 (land), and the text explains that "the amplitude of
+  an IR laser land waveform is much larger than that of a water waveform"
+  and attributes the difference to "the strong absorption of laser energy by
+  the water surface". So water is the low-amplitude cluster, by the physics
+  of 1064 nm.
+- *DBSCAN.* Run "again" on "the positions of laser spots", separately on the
+  k-means water and the k-means land waveforms. Points DBSCAN marks as noise
+  are mislabelled: "The mislabeled water and land waveforms identified with
+  DBSCAN are corrected into land and water waveforms, respectively." Eps =
+  0.0001 and MinPts = 4, "on the basis of experimental analysis"; the unit
+  of Eps is not given. Design aim: keep inland ponds while removing isolated
+  outliers (surf bubbles and aquaculture rafts in the sea, odd land
+  topography).
+- *Accuracy.* k-means 99.48%, k-means + DBSCAN 99.73%; 2,508 waveforms
+  corrected, mislabels down 48%. **The reference is itself derived from
+  elevation**: "Precise water–land interfaces derived from 3D point clouds
+  [11] are used as reference", ref. 11 being C3, the elevation-threshold
+  method. Land below the water level is not discussed.
+- *Scope, stated by the authors* (§4.3): "The proposed method using IR laser
+  waveforms is suitable for airborne LiDAR systems with IR lasers ... and is
+  not applicable to green-only ALB systems, which have no additional IR
+  lasers." And: "Water–land discrimination using green laser waveforms is
+  low because the green laser waveform is highly influenced by the merge
+  effect in very shallow waters [12]."
+
+Relation: label-free water/land discrimination by clustering waveforms
+exists, for the infrared channel, where it rests on water absorbing 1064 nm
+at the surface. Its authors exclude green-only systems. See "Reimplementation
+fidelity" for what this means for our B3.
 
 **C6. Liang, G., Zhao, X., Zhao, J., Zhou, F. (2023). MVCNN: A Deep
 Learning-Based Ocean–Land Waveform Classification Network for
@@ -599,6 +810,14 @@ search, not a proof of absence: Scopus, Web of Science and IEEE Xplore were
 not queried, and Chinese-language journals (several ocean/land waveform
 papers appear there) were not read.
 
+Narrowed 2026-12-02 by C4a: label-free land/water classification from a
+**single 532 nm channel** is published (Rouge River, GMM on the green
+channel's intensity histogram, then a maximum-likelihood classifier). It
+uses discrete-return attributes of a topographic multispectral sensor, not
+sampled waveforms, and its labels pass through an elevation threshold. The
+absence above therefore holds only for *full waveforms* and for labels made
+*without a site-wide elevation threshold*.
+
 ---
 
 ## 6. Label-free and self-supervised learning; masked autoencoders
@@ -633,18 +852,37 @@ UNVERIFIED.
 
 **L4. Ikeda, K., Hara, R., Nagata, R., Sako, O., Ding, Z., Kado, T., Fujioka,
 I., Beppu, T., Isogawa, M., Yoshioka, K. (2026). Ghost-FWL: A Large-Scale
-Full-Waveform LiDAR Dataset for Ghost Detection and Removal.
-arXiv:2603.28224; the arXiv page states "accepted to CVPR 2026 (Main
-Conference)".** VERIFIED (arXiv abstract page) —
-https://arxiv.org/abs/2603.28224. Introduces FWL-MAE, "a masked autoencoder
-for self-supervised representation learning" on full-waveform LiDAR, for
-mobile (automotive) scanners. Code: https://github.com/Keio-CSG/Ghost-FWL.
-The author list on the arXiv page had a formatting error between two names;
-check it, and the final proceedings pages, before citing. Relation: **a
-masked autoencoder on full-waveform LiDAR already exists.** Our paper cannot
-claim the idea; it can claim the application to bathymetric waveforms and the
-absence of labels downstream (FWL-MAE fine-tunes on 7.5 billion peak
-annotations).
+Full-Waveform LiDAR Dataset for Ghost Detection and Removal. *Proc. IEEE/CVF
+Conference on Computer Vision and Pattern Recognition (CVPR)*, June 2026,
+pp. 17164–17173.** VERIFIED (full text, CVF open-access copy)
+**(re-checked 2026-12-02)** —
+https://openaccess.thecvf.com/content/CVPR2026/html/Ikeda_Ghost-FWL_A_Large-Scale_Full-Waveform_LiDAR_Dataset_for_Ghost_Detection_and_CVPR_2026_paper.html
+(BibTeX and PDF from that page); preprint arXiv:2603.28224, v1 30 March 2026.
+Author list and pages are from the CVF BibTeX; the arXiv page's
+"Sako.Zihao" is a typo for two authors, Ozora Sako and Zihao Ding. No DOI
+was found on the CVF page; cite by proceedings pages.
+
+What it does: a mobile (automotive-type) full-waveform sensor producing
+histogram volumes of 512 × 400 pixels × time bins; 24K frames, 7.5 billion
+peak-level annotations; task: detecting "ghost" returns from multi-path
+reflections. **FWL-MAE**, "a masked autoencoder designed for FWL data",
+"randomly samples spatial patches in the (x, y) region, and masks all
+temporal bins along the T axis within each selected patch"; a Transformer
+encoder reconstructs them with an MSE loss plus heads for peak position,
+amplitude and width. It follows MARMOT, an earlier masked autoencoder for
+transient (time-resolved) imaging. Unlabelled mobile sequences are used
+for pre-training; the downstream ghost detector is trained on the peak
+annotations. Note: the CVF abstract does not mention FWL-MAE; the arXiv
+abstract and the paper body do.
+
+Relation: **a masked autoencoder on full-waveform LiDAR exists, and was not
+the first masked autoencoder on time-resolved LiDAR-like data either
+(MARMOT).** It masks whole spatial patches of a histogram volume and is
+fine-tuned with dense labels; ours masks 40% of the temporal patches of
+each single 200-bin pulse record (`PHASE1_MASK_R`,
+`src/training/train_wcn_v9.py`) and is fine-tuned on rule-made labels. Our
+paper may claim the application to green topo-bathymetric waveforms without
+hand labels, not the idea of masked pretraining on full-waveform data.
 
 **L5. Gao, Y., Xia, S., Wang, P., Xi, X., Nie, S., Wang, C. (2026). LiDAR
 remote sensing meets weak supervision: Concepts, methods, and perspectives.
@@ -669,9 +907,20 @@ Segmentation: Towards 10× Fewer Labels. *CVPR 2020*, 13703–13712. DOI
 10.1109/CVPR42600.2020.01372.** VERIFIED (abstract only; Crossref, OpenAlex).
 Point-cloud segmentation with a small labelled fraction. Background.
 
-**Pseudo-labelling origin (Lee, D.-H., 2013, ICML workshop).** UNVERIFIED —
-no DOI and not opened. Cite L5 for pseudo-labelling instead, or verify
-separately.
+**L8. Lee, D.-H. (2013). Pseudo-Label: The Simple and Efficient
+Semi-Supervised Learning Method for Deep Neural Networks. ICML 2013 Workshop:
+Challenges in Representation Learning (WREPL), Atlanta.** VERIFIED (full
+text, 6 pages) **(re-checked 2026-12-02)** — Internet Archive copy of the
+author-hosted PDF,
+http://web.archive.org/web/2015id_/http://deeplearning.net/wp-content/uploads/2013/03/pseudo_label_final.pdf
+(venue line from the PDF's own footer; no DOI exists). "For unlabeled data,
+Pseudo-Labels, just picking up the class which has the maximum predicted
+probability, are used as if they were true labels. This is in effect
+equivalent to Entropy Regularization." Shown on MNIST with very few labels,
+together with a denoising autoencoder and dropout. Relation: the origin of
+the pseudo-label step in our refinement phase. Its setting is
+semi-supervised (some true labels); ours has none, so cite it for the
+mechanism and L5 for the weak-supervision framing.
 
 **Method ingredients — record confirmed, cited for the method not a claim.**
 Otsu, N. (1979), A Threshold Selection Method from Gray-Level Histograms,
@@ -776,7 +1025,7 @@ specified; **44** IHO S-57 object; **45** no-bottom-found-at. A revision
 Result: 40 and 41 in the reference follow the profile; 9 in the topographic
 file follows LAS 1.4; **43 does not** — the dataset uses it for water-column
 outliers, the profile for submerged objects. Our notes and §6 of
-`paper_context.md` say "43 submerged"; the paper must say "43, used by the
+`paper_context.md` said "43 submerged" (fixed 2026-12-02); the paper must say "43, used by the
 dataset for water-column returns".
 
 ---
@@ -851,25 +1100,52 @@ unconfirmed).
 
 ## Positioning
 
-Relative to the closest work, three things are new together. First, the
-water/land decision for green-wavelength returns is made with no hand labels
-and no second wavelength: the published rule methods need an operator-drawn
-water level (M5) or an infrared channel (C1, C3, C5), and the published
-waveform classifiers need annotated training data (C6, C7, C8). Second, the
-training labels come from a per-cell dense-layer "sheet" plus surface-layer
-reflectance rather than from elevation, which is what lets the method call
-land below the water level correctly where an elevation rule cannot. Third,
-the evaluation states where it does not beat the elevation rule and reports a
-pre-registered, blind-labelled test on the second site. The individual
-ingredients are not new and must not be presented as such: automatic training
-labels from elevation and intensity followed by a supervised land/water
-classifier (C4), unsupervised preliminary labels followed by XGBoost (C11),
-1-D CNNs on green waveforms (C6), and a masked autoencoder on full-waveform
-LiDAR (L4) are all published.
+**Rewritten 2026-12-02 after reading C4a, C4b and C5 in full. The
+2026-11-16 version does not hold as written.** It claimed three things new
+together; the first was that "the water/land decision for green-wavelength
+returns is made with no hand labels and no second wavelength", with
+infrared needed by every published rule method. C4a shows otherwise: at the
+Rouge River the Shaker–Yan–LaRocque workflow selected its training labels
+by a GMM on the **532 nm** channel's intensity histogram and classified
+with no hand labels, reaching 92.9–96% with that channel's intensity and
+elevation alone. The second claim — that the sheet labels are "what lets
+the method call land below the water level correctly" — was already
+withdrawn by §17 (B2a beats us there), and C4b says C4 reports a
+modification for land depressions, whose content we have not read.
+
+What survives, stated so a reader of C4 cannot dispute it:
+
+1. **The input is the sampled green waveform of a topo-bathymetric
+   scanner**, not discrete-return attributes (C4) or infrared waveforms
+   (C5). No label-free water/land classifier on green full waveforms was
+   found (5c, with its limits).
+2. **The bootstrap labels contain no site-wide elevation threshold.** C4's
+   labels pass through `z < mean_w + 2 sd_w` and a post-classification
+   elevation rule; C3 and C5's reference are elevation-based. Ours come
+   from each cell's dense sheet and the surface layer's reflectance. This
+   is a difference of design, **not a demonstrated advantage on land below
+   the water level**: our own GMM baseline, which is not C4, beat us there,
+   and C4's land-depression variant was not compared.
+3. **One configuration, derived from four measurements of each cloud, works
+   on two very different surveys**, and none of the label-free baselines we
+   ran does (§17). C4a chooses its training method, histogram variable,
+   return set and post-steps per dataset by hand, and reports each site
+   with its own choices. This is the strongest claim left, and it rests on
+   two surveys.
+4. **The evaluation** states where the method does not beat an elevation
+   rule, matches rather than beats the provider's own water surface on
+   Pielach, and reports a pre-registered blind-labelled test on Inn.
+
+Not new, and to be cited as such: automatic training labels from an
+elevation/intensity histogram followed by a supervised land/water
+classifier, including from a single green channel (C4, C4a); unsupervised
+preliminary labels followed by XGBoost (C11); unsupervised waveform
+clustering with spatial correction (C5); 1-D CNNs on green waveforms (C6);
+masked pretraining on full-waveform LiDAR (L4); pseudo-labelling (L8).
 
 **Most likely reviewer objection.** "You compare only against your own
 elevation rule. Shaker et al. (C4) already select land/water training data
-automatically, Kim and Lee (C7) and Liang et al. (C6) already classify green
+automatically, from a green channel too, Kim and Lee (C7) and Liang et al. (C6) already classify green
 waveforms, and Paul et al. (C12) transfer a river model to an unseen river —
 so what does the deep waveform model add, and is the transfer failure a
 property of the data or of your features?" The paper's own ablation makes
@@ -881,6 +1157,13 @@ answer needs (a) at least one external label-free baseline run on both sites,
 the waveform model is visible rather than implied, and (c) the transfer claim
 restricted to waveform features across two differently recorded surveys, with
 C12 cited as the contrasting geometric result.
+
+Status 2026-12-02: (a) was done (§17 of `paper_context.md`), but B2 and B3
+are not C4's or C5's methods (see "Reimplementation fidelity"), so the
+objection "you did not run C4" stays open. The answer the paper can give is
+the honest description of B2 and B3 plus the reasons in point 3 of
+Positioning; running C4a's actual design would need a new protocol and
+fresh evaluation data, since both test sets are used.
 
 A second objection follows from S3: if the two surveys differ in waveform
 recording mode, the cross-site study partly measures a sensor setting. The
@@ -895,8 +1178,8 @@ text, with M6 cited for the two recording modes.
 | # | Baseline | Labels needed | Code | Description sufficient to implement? |
 |---|---|---|---|---|
 | B1 | **Published water-surface model rule** (M5 §3.3): water = at or below the surface model. On Pielach use the dataset's own 0.5 m grid `Pielach_20241024_WSM.tif` (M2, folder 05) | None | None needed | Yes. One raster lookup. Pielach only; Inn has no published surface |
-| B2 | **GMM auto-labels on the elevation/reflectance histogram, then a classifier** (C4, first method) | None | None found | Partly. Only the truncated abstract was read; the full paper (paywalled) is needed for the feature set. The GMM step can be implemented from the abstract |
-| B3 | **K-means on waveform amplitude plus DBSCAN on positions** (C5) | None | None found | Likely yes; the paper is open access at mdpi.com (not machine-readable here). Written for the infrared channel — would be run on green waveforms, and that change must be stated |
+| B2 | **GMM auto-labels on the elevation/reflectance histogram, then a classifier** (C4, first method) | None | None found | Yes, from the open precursor C4a (read 2026-12-02): 1-D GMM on one histogram, elevation re-threshold, Gaussian maximum-likelihood classifier, optional post-steps. **What we ran (B2) is not that** — see "Reimplementation fidelity" |
+| B3 | **K-means on waveform amplitude plus DBSCAN on positions** (C5) | None | None found | Yes, the full text gives every step (read 2026-12-02). Written for the infrared channel and declared "not applicable to green-only ALB systems" by its authors. **What we ran (B3) clusters the max-normalised waveform, not amplitude** — see "Reimplementation fidelity" |
 | B4 | **Elevation threshold intervals from a RANSAC water plane** (C3) | None | None found | Abstract gives the three steps; needs an infrared channel in its original form. On our data it reduces to roughly the elevation rule we already report |
 | B5 | **3DMASC** (C9): multi-scale features plus random forest | Yes, under 2,000 points per class | Public: https://github.com/dgirardeau/q3DMASC (CloudCompare plugin, no licence file seen); command line `-3dmasc_classify`; Python helpers at https://github.com/p-leroy/lidar_platform; documentation https://lidar.univ-rennes.fr/en/3dmasc | Yes. Supervised, so it is an upper-bound comparison, or can be trained on our bootstrap labels to isolate the value of the waveform model |
 | B6 | **Tree models on Gaussian-decomposition waveform features** (C7) | Yes | None found | Yes, the paper lists features and settings. Supervised upper bound; very close to our XGBoost head |
@@ -921,19 +1204,133 @@ either way (M2). Report B1 with that caveat.
 
 ---
 
+
+Note 2026-12-02: B2 and B3 were run as frozen in `context/baseline_protocol.md`
+and are **not** the methods of C4 and C5; "B3 ... as the published
+unsupervised waveform method" above describes the intent, not what ran. See
+"Reimplementation fidelity" below.
+
+---
+
 ## Anchor status (for `paper_context.md` §6 and §9)
+
+Updated 2026-12-02.
 
 | §6 anchor | Status | What remains |
 |---|---|---|
-| Mandlburger and co-workers | **Verified** (M1, M2, M5, M6 full text; M4, M7–M10 abstract) | M3 (2020 sensor paper): record only — read before citing any content |
-| VQ-840-GL, OWP/SVB | **Verified** (S1, W4 full text; S2, S2b, W3 abstract). SVB export behaviour: **not publicly documented** — see S3; the claim must be reworded | Nothing to fetch; a wording decision |
-| Full-waveform decomposition | **Partly verified** (W1, W3–W7, W9) | W2, W2b, W2c, W2d, W8: record only (Elsevier) |
-| Water surface, bottom, refraction | **Verified** for the core (M4, M5, M7, W4) | R1 record only; R3 (Guenther 2000, Philpot 2019) unverified |
-| Label-free / self-supervised, MAE | **Verified** for the core (L1–L7, abstract level) | Point-BERT, Audio-MAE record only; Lee 2013 unverified; L4 author list and proceedings pages to check |
-| Domain shift, negative transfer | **Verified** (D1–D8, abstract level) | Höfle & Pfeifer 2007, Wagner 2010 record only |
-| ASPRS LAS classes | **Verified** (A1, A2 full text). Class 43 in the reference does not follow the profile | Fix "43 submerged" wording |
-| Closest prior art (task 2) | C1, C3–C13 verified at abstract or full-text level | C2, C14, C15 record only; **C4 must be read in full** |
+| Mandlburger and co-workers | **Verified** (M1, M2, M3, M5, M6 full text; M4, M7–M10 abstract) | Nothing. M3 read 2026-12-02 |
+| VQ-840-GL, OWP/SVB | **Verified** (S1, M3, W4 full text; S2, S2b, W3 abstract). SVB export behaviour: **not publicly documented** (S3); M3 also documents unconditional range-gate recording | Wording only; fixed 2026-12-02 in `CLAUDE.md`, `paper_context.md` and `paper/draft.md` §3 |
+| Full-waveform decomposition | **Partly verified** (W1, W3–W7, W9) | W2, W2b, W2c, W2d, W8: still record only after a second attempt. Background; not blocking |
+| Water surface, bottom, refraction; shallow-water limit | **Verified** for the core (M4, M5, M7, W4). The shallow-water merge limit is backed by M6, C5, W4 and M3, all full text | R1 record only; Philpot 2019 record verified, content not read; Guenther 2000 located, unread (403). Neither is needed for the merge limit |
+| Label-free / self-supervised, MAE | **Verified** (L1–L3, L5–L7 abstract level; L4 and L8 = Lee 2013 full text) | Point-BERT, Audio-MAE record only (background) |
+| Domain shift, negative transfer | **Verified** (D1–D8, abstract level) | Höfle & Pfeifer 2007, Wagner 2010 record only (background) |
+| ASPRS LAS classes | **Verified** (A1, A2 full text). Class 43 in the reference is "water colum (outlier)" | Wording fixed 2026-12-02 in `paper_context.md` §6, `validation_results/` and the evaluation scripts' labels |
+| Closest prior art | C1, C3, C5–C13 verified, **C5 full text**; **C4 abstract complete, plus precursor C4a and companion C4b in full** | **C4's journal body is unread.** It holds the land-depression modification (C4b) that bears directly on our land-below-the-water-level stratum. C2, C14, C15 record only (background) |
 
-The §9 citation checkbox stays unticked: fourteen entries are confirmed as
-records only, three are unverified, and C4 — the paper most likely to be held
-against the novelty claim — was read only as a truncated abstract.
+**The §9 citation checkbox stays unticked.** Every anchor the paper leans on
+is now verified at the level the draft needs, with one exception that
+matters: the body of C4. Our design is closest to C4, we report a baseline
+in its spirit, and C4 reports a land-depression modification for exactly the
+case (Inn stratum C) where our claim has already been restated. Someone with
+library access must read C4 §2–§4 before submission and check (1) what the
+land-depression modification is and how it was evaluated; (2) whether the
+journal's GMM step differs from C4a's one-dimensional split (C4's abstract
+says "elevation/intensity histogram", C4b says "the elevation histogram");
+(3) its accuracy per site. Everything else still open is background, to be
+cited for existence or dropped.
+
+---
+
+## Reimplementation fidelity (2026-12-02)
+
+Question: may the paper call B2 a reimplementation of C4 and B3 a
+reimplementation of C5? Rule followed: **describe, do not re-run.** The
+protocol (`context/baseline_protocol.md`, commit `83a2b2f`) and the script
+(`src/diagnostics/evaluate_baselines.py`, commit `c96b166`) are frozen and
+both test sets are used; nothing below was scored.
+
+### B2 against C4
+
+| Step | Published (C4a full text; C4 abstract agrees) | Ours (B2, protocol §3 and script) |
+|---|---|---|
+| Label-generator input | **One** variable of one user-chosen core channel: the elevation **or** the intensity histogram, chosen per dataset; all or last returns | **Two** variables jointly: standardised `z` and `reflectance_dB`, all points |
+| Model | 1-D GMM, number of components by BIC, AIC or by hand | 2-D `GaussianMixture`, 2 components, full covariance |
+| Split | At the intersection of the first two adjacent components; below = water | Component membership; water = the component with the lower **median** `z` (script, `lower_z_component`). The protocol text says "lower mean standardised `z`"; the script uses the median of raw `z`, which can differ only if the two orderings disagree. Recorded, not re-run |
+| Elevation re-threshold | Always: water if `z < mean_w + 2 sd_w` | None |
+| Classifier | Gaussian maximum likelihood on z-scored elevation, elevation variation, intensity, intensity variation, number of returns and NDFIs; optional bagging | B2a: none, the GMM labels are the output. B2b: our XGBoost head on our waveform scalars plus reflectance — no elevation, no neighbourhood variation |
+| Post-classification | Optional 3-D majority filter and an elevation relabel step | None |
+| Land below the water level | C4a: not handled (future work). C4: a modification exists (C4b), content unread | Not handled specifically |
+
+**Verdict: B2 is not a reimplementation of C4.** Every step differs, and
+the differences matter for performance in a predictable direction on
+Pielach: C4's training labels and classifier are dominated by elevation
+(the re-threshold, the elevation feature and the elevation post-step),
+whereas B2 lets reflectance pull the GMM into a bright/dark split. B2's
+Pielach collapse (F1 0.454: its "water" component is the bright one, 43.1%
+of its water calls above 260.75 m) is a property of *our* 2-D GMM and must
+not be attributed to C4. C4's design on Pielach was not run; the nearest
+thing we report is the elevation rule (`z < level + 0.05 m`, F1 0.928). On
+Inn stratum C, C4's elevation re-threshold would push land below the water
+level towards water, unless its land-depression modification prevents that
+— unknown.
+
+**Wording the paper must use:** "B2, a two-component Gaussian mixture on
+standardised elevation and reflectance, in the spirit of the automatic
+training-data selection of Shaker et al. (2019) [C4]; it is not their
+method, which splits a single elevation or intensity histogram, re-applies
+an elevation threshold and trains a maximum-likelihood classifier on
+multispectral features." Never "C4" or "Shaker et al.'s method" as a row
+label. B2b may be described as "the B2 labels with our own classifier
+head".
+
+### B3 against C5
+
+| Step | Published (C5 full text) | Ours (B3, protocol §3 and script) |
+|---|---|---|
+| Channel | Infrared, 1064 nm (CZMIL IR channel) | Green, 532 nm (VQ-840-GL) |
+| Feature clustered | **One raw scalar per waveform: the maximum amplitude** of the pulse return, after separating it from noise. Chosen over FWHM, area, width and all combinations | The **200-bin waveform grid, max-normalised per sample** (`waveform_grids_norm.npy`) — every waveform scaled to a peak of 1, which removes amplitude, the very feature C5 selects |
+| k-means | k = 2, two random initial points, all 1,011,132 waveforms | k = 2, scikit-learn defaults (k-means++), `n_init=10`, fitted on 50,000 sampled points then applied to all |
+| Cluster → class | Not stated as a rule; reported centroids and text give water = low amplitude, by surface absorption of 1064 nm | Water = the cluster with the lower median `z` — elevation enters the assignment, which C5 does not use |
+| DBSCAN | On spot positions, per k-means class; noise points flipped to the other class; Eps 0.0001 (unit not given), MinPts 4 | Same structure: per class, noise flipped; `eps = 1.0 m`, `min_samples = 10` |
+| Reference used for its 99.73% | Water/land interface from C3's elevation-threshold method | — |
+
+**Verdict: B3 is not a reimplementation of C5.** The DBSCAN correction is a
+faithful reading of C5's second stage (only the parameters differ, and C5
+gives no unit for its Eps). The first stage is not C5's: C5 clusters one
+amplitude number whose meaning comes from infrared absorption at the water
+surface, and we cluster normalised waveform shape, which discards that
+number by construction. B3's failure on both sites (0.484, 0.451) therefore
+says nothing about C5's method, on infrared or on green data. Its one
+success — 30 of 36 bright shallow-margin points (B3b) — is equally a
+property of our variant.
+
+**Does C5 depend on infrared-specific behaviour? Yes, by its authors'
+statement.** The amplitude contrast it relies on is explained by "the strong
+absorption of laser energy by the water surface" at 1064 nm, and §4.3 says
+the method "is not applicable to green-only ALB systems". At 532 nm water
+transmits the pulse, so the waveform carries surface, column and bed
+returns and its amplitude is no longer a clean surface-absorption signal;
+the authors also note green discrimination suffers from "the merge effect
+in very shallow waters". Running C5's method on green data would therefore
+be outside its stated scope even if done exactly; B3 is further from it
+than that.
+
+**Wording the paper must use:** "B3, k-means on the max-normalised green
+waveform followed by the DBSCAN correction of Liang et al. (2021) [C5].
+Their method clusters infrared waveform amplitude and its authors state it
+does not apply to green-only systems; B3 borrows their spatial correction
+step, not their feature." Never "C5" or "Liang et al.'s method" as a row
+label; do not write "a published waveform method fails on both sites".
+
+### What changes in `paper_context.md` §17 and the draft
+
+- "B2 and B3 are reimplementations of designs read as abstracts only"
+  becomes: B2 and B3 are label-free baselines *in the spirit of* C4 and C5;
+  both papers' methods are now known (C4 via its precursor C4a) and differ
+  as tabled above.
+- "a simpler published method either matches it (B1b) or beats it on a
+  specific stratum (B2a, B3b)" becomes "a simpler label-free method": B1b is
+  published (the provider's own surface model); B2a and B3b are not.
+- "No baseline works on both sites" stands, as a statement about the three
+  baselines we ran. It must not be read as "C4 and C5 fail on these sites".
+- The B1 comparison is unaffected.
