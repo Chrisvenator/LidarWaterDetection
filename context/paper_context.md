@@ -89,6 +89,7 @@ Strength column: **hard** = measured against human/independent labels,
 | Grid anchoring matters for full-record exports | energy captured **8.0%** → 87% with `grid_origin="first_return"` | `src/diagnostics/verify_ledger.py` → `paper/tables/ledger_checks.json` | **re-measured 2026-11-16**: 7.95% → 87.1% (median over 2,000 probe records, amplitudes as recorded; 1.6% → 97.5% with the noise floor removed). "7.8%" corrected |
 | Noise pedestal corrupts gap/cluster features | `n_gaps` +4.86σ → −0.81σ, `energy_ratio_late` +3.02 → +0.66 with `noise_gate` | `src/diagnostics/verify_ledger.py` → `paper/tables/ledger_checks.json` | **confirmed 2026-11-16** on 20,000 evenly spaced records: `n_gaps` +4.84σ → −0.81σ, `energy_ratio_late` +3.03 → +0.66. Shipped model on Inn: 97.6% water with shipped statistics, 68.3% with site statistics; head agreement 39.8% / 42.5% |
 | Final Inn accuracy, per-site fit | **Base config (all three flags off), fresh fit with current code: 99.4% balanced [99.1, 99.7] vs 180,394 region-labelled points; 96.6% [91.4, 100] vs the 65 picked points.** Same config with the stale 2026-09-06 models every earlier figure used: 97.1% [96.2, 97.9] / 93.1% [86.0, 98.6]. Flags on those stale models (dev-set numbers only): +`resolve_uncertain` 98.5% / 96.6%; +`majority_filter` 99.2% / 98.3%; +`surface_prior` 99.9% / 100% | `src/diagnostics/audit_inn_labels.py` → `runs/Inn_audit_{base,ru,ru_mf,all,refit,refit_all}/audit_labels.json` | **"99.9% vs 208k hand labels" WITHDRAWN.** 208,960 is a row sum over overlapping files; 180,394 unique points. Region labels, not point labels; dev set for all three flags. Base numbers are reportable as "agreement with hand-drawn regions"; intervals are 10 m block bootstrap. See §11 Q1–Q3. **Superseded as the Inn headline by the no-look row below (§15)** |
+| External label-free baselines, both sites | **Pielach: the reference dataset's own published water surface model + 0.30 m scores F1 0.909 [0.854, 0.947] against our 0.911; paired -0.002 [-0.023, 0.031].** Inn A: GMM on elevation + reflectance 0.942 [0.930, 0.953] against our 0.986, paired -0.043 [-0.055, -0.032]; the same GMM beats us on land below the waterline (0.976 against 0.920, paired +0.056 [0.035, 0.072]) and k-means on the waveform gets 30 of 36 bright shallow-margin points where we get 3. B2 on Pielach collapses to 0.454 | `src/diagnostics/evaluate_baselines.py` → `runs/baselines/baseline_results.json`; protocol `context/baseline_protocol.md` (commit 83a2b2f) | **one-shot, protocol frozen first.** The generality claim is externally supported: no baseline works on both sites. But Inn strata C and D are **not** evidence for the sheet bootstrap — a GMM on elevation and reflectance handles them too. B2 and B3 are reimplementations of abstracts. See §17 |
 | Inn no-look test, per-site fit, base config | **98.6% balanced [98.2, 98.9]** strict scoring (abstention wrong for both classes), n = 175,650, 191 blocks, seed 42; seed 43 98.5%. Old scoring (abstention on land = right): 99.5% [99.2, 99.7]. Flags on: 99.7% (dev-era). New-only points (n = 10,826, 59 blocks): 97.1% [95.3, 98.6] | `src/diagnostics/evaluate_inn_testset.py` → `runs/inn_testset/testset_results.json`; protocol `context/inn_testset_protocol.md` (commit fe03abc) | **hard, one-shot, blind labels — but 94% of the points lie in the area of the old development regions, and the unlabelled shoreline strip (39k points) is excluded.** See §15 |
 | Pipeline beats elevation where elevation is wrong | Land 1.6 m below the level (C, n = 2,249, 10 blocks): pipeline land recall 0.920 [0.879, 0.946] / 0.922, elevation 0. Gravel spit at the level (D, n = 2,121, 8 blocks): 1.000 vs 0.040. All points (A): +0.034 [0.007, 0.070]. New-only (B): +0.024 [−0.032, 0.102] | ibid. | **pre-registered criterion met, both seeds (§15).** Limits: C lies wholly inside the old development regions; D is also solved by a bare reflectance cut (0.9995); not separable from elevation on the untouched points (B) |
 | Pipeline misses bright shallow water at the bank | `geometry-water`: 3 of 36 (seed 42), 2 of 36 (seed 43) called water; elevation 36 of 36, bootstrap 21, flags on 5–6 | ibid. | **hard but tiny** (36 points, 3 blocks; a direction, not a rate). **Diagnosed 2026-11-16 (§16):** 27 of 32 land calls are outside the footprint with both heads saying land; only 5–6 are the 0.5 guard of §11 Q5 |
@@ -163,6 +164,7 @@ fit) into `paper/figures/` (vector PDF + 300 dpi PNG) and `paper/tables/`
 | 4 | `fig4_the_limit` | Inn stratum E and a Pielach margin section, same three rows | same, and `runs/ablation/pielach_unified_seed42_rep0/arms.npz` |
 | 5 | `fig5_pielach_result_map` | Unified pipeline against the reference per matched point: agreement, false negatives, false positives | same Pielach fit |
 | 6 | `fig6_method_schematic` | Site profile → sheet bootstrap → models → geometry → (canopy); also `.svg` | drawn |
+| 7 | `fig7_baseline_comparison` | **Key figure.** Every label-free method on both sites with intervals: only our row is high in both panels | `runs/baselines/baseline_results.json` (§17) |
 
 Figures 4 and 5 show the *unified* seed-42 Pielach fit (F1 0.903), not the
 shipped point cloud behind the 0.911 of §11.
@@ -175,7 +177,8 @@ shipped point cloud behind the 0.911 of §11.
 | T2 | `T2_inn_strata` | Inn strata A–E, every method |
 | T3 | `T3_ablation_{F1,balanced_accuracy,paired}` | arms of the unified fits (§14) next to the §13 fits |
 | T4 | `T4_site_profiles` | `derive_site_config` measurements, both sites |
-| – | `headline_checks` | 67 recorded-against-regenerated checks |
+| T5 | `T5_baselines` | external label-free baselines on both sites, Inn strata A–E (§17) |
+| – | `headline_checks` | 88 recorded-against-regenerated checks |
 | – | `ledger_checks.json`, `inn_stratum_E_diagnosis.{json,csv}` | §16 |
 
 Gaps to state in the paper: Pielach was never run with flags on (T1 cell
@@ -317,10 +320,16 @@ model is worse than a noisy one.
 
 ## 9. Pre-draft checklist (rewritten 2026-11-16 for the methods paper)
 
-**Claim.** One label-free configuration classifies water and land on two
-very different surveys; it matches an elevation rule where elevation is
-right and beats it where elevation is wrong (Inn strata C, D), with a known
-limit on bright shallow water at the bank (Inn E, Pielach margin).
+**Claim** (restated 2026-12-02 after the baselines, §17). One label-free
+configuration classifies water and land on two very different surveys, and
+it is the only method tried that works on both: it matches the reference
+group's own published water surface model on Pielach (F1 0.909 against
+0.911) and beats the best label-free baseline on Inn (0.942, paired -0.043).
+Elevation alone fails on Inn strata C and D and our pipeline does not, but
+so does a GMM on elevation and reflectance, which beats us on C — so those
+strata are not evidence for the bootstrap specifically. Known limits: bright
+shallow water at the bank (Inn E, where a waveform clustering gets 30 of 36
+and we get 3) and the Pielach channel margin.
 
 Done:
 - [x] Thesis fixed: methods paper, claim above. Transfer (§12) is
@@ -335,21 +344,36 @@ Done:
 - [x] Ledger magnitudes re-measured; wrong ones corrected (§16).
 - [x] Inn E diagnosed (§16).
 
+Done (continued):
+- [x] External label-free baselines run and scored once (§17): the reference
+      dataset's own published water surface model on Pielach, a GMM on
+      elevation and reflectance, and k-means on the waveform, each with a
+      second variant. One protocol criterion fired; the claim is restated
+      above.
+
 Open:
-- [ ] Verify every citation via `research` (§6).
+- [ ] Verify every citation via `research` (§6). 7 of the sources were read
+      in full, 36 as abstracts, 20 are bibliographic records only
+      (`context/related_work.md`). The ones the paper leans on must be read
+      before submission, C4 and C5 above all: §17's B2 and B3 are
+      reimplementations of their abstracts.
 - [ ] Choose venue — **[VERIFY]** scope and format: *ISPRS Journal*, *Remote
       Sensing of Environment*, *IEEE TGRS*, MDPI *Remote Sensing*, or ISPRS
       Archives.
 - [ ] Write the limits into the text, not a footnote: 94% of Inn's test
       points lie in old development ground; B is not separable from
-      elevation; the unlabelled shoreline strip is excluded; E fails;
-      Pielach does not beat elevation; reference is algorithm output on 28
+      elevation; the unlabelled shoreline strip is excluded; E fails, and a
+      label-free baseline gets it (§17); Pielach does not beat elevation and
+      only matches the published water surface model; C and D are not
+      evidence for the bootstrap; reference is algorithm output on 28
       blocks.
 - [ ] Data and code availability statement. The paper's numbers need
       `runs/ablation/`, `runs/inn_testset/`, `pointclouds/` and `data/`,
       all gitignored: archive them (about 3 GB) with a DOI or the one-command
       claim holds only on this machine.
 - [ ] Supplementary transfer figures (§4), if the transfer study stays in.
+- [x] Figure for §17: `fig7_baseline_comparison`, one panel per site,
+      showing that none of the baselines works on both.
 
 Known issues, not fixed:
 - The shipped Pielach `models/labeling/v6_deep.pt` does not load in the
@@ -1123,3 +1147,119 @@ did not.
   derivation the paper describes; harmless here, not shown elsewhere.
 - T1 has no Pielach flags-on entry and no strict Pielach score.
 
+
+---
+
+## 17. External baselines (2026-12-02)
+
+Protocol: `context/baseline_protocol.md`, commit **`83a2b2f`**, written
+before any baseline ran. Script: `src/diagnostics/evaluate_baselines.py`,
+commit `c96b166`, frozen before the scoring run and exercised only on random
+labels. One scoring run (`runs/baselines/score_run.log`, 24 s, no fit);
+nothing changed or re-scored afterwards. Every number below:
+`runs/baselines/baseline_results.json` / `baseline_tables.txt`, and
+`paper/tables/T5_baselines.md`. `scripts/make_paper.py` now asserts 88
+headline numbers, 21 of them from this section, and draws
+`paper/figures/fig7_baseline_comparison`.
+
+The script reproduces our own recorded values exactly as a check on the
+plumbing (Pielach F1 0.911; Inn A 0.9856 / 0.9848, C 0.920 / 0.922,
+D 1.000, E 3 / 2 of 36), so the baseline numbers come from the same
+scoring code as §11 and §15.
+
+**What was run.** B1 = the reference dataset's own published water surface
+model (`Pielach_20241024_WSM.tif`, record `taz19-r6618`, CC-BY 4.0), water
+where `z <= WSM + tol`, no cell means land; tolerances 0.00 m (B1a) and
+0.30 m (B1b, primary) fixed in the protocol. B2 = two-component GMM on
+standardised elevation and reflectance, water = lower median z (B2a), and
+the same labels through our own XGBoost head (B2b). B3 = k-means on the
+normalised waveform grid (B3a), plus the DBSCAN noise step (B3b). B2 and B3
+are reimplementations of designs read as abstracts only
+(`context/related_work.md` C4, C5); B3 was published for an infrared
+channel and is run here on green waveforms. B1 has no Inn equivalent, as
+Inn has no published water surface.
+
+### Results
+
+Pielach, F1 on the 26,645 reference matches, 28 blocks:
+
+| method | F1 | minus our pipeline |
+|---|---|---|
+| our pipeline (recorded) | 0.911 [0.842, 0.953] | — |
+| **B1b** published WSM, tol 0.30 m | **0.909 [0.854, 0.947]** | **-0.002 [-0.023, 0.031]** |
+| B1a published WSM, tol 0.00 m | 0.667 [0.596, 0.703] | -0.244 [-0.271, -0.223] |
+| B3a / B3b k-means waveform | 0.484 [0.366, 0.568] | -0.427 [-0.542, -0.320] |
+| B2a GMM labels | 0.454 [0.318, 0.539] | -0.457 [-0.597, -0.339] |
+| B2b GMM labels + our head | 0.443 [0.306, 0.528] | -0.468 [-0.609, -0.350] |
+
+Inn, strict, no-look labels, seed 42 (seed 43 differs only in our own rows):
+
+| method | A all | B new only | C below waterline | D spit | E shallow |
+|---|---|---|---|---|---|
+| our pipeline | 0.986 [0.982, 0.989] | 0.971 | 0.920 | 1.000 | 3 of 36 |
+| B2a GMM labels | 0.942 [0.930, 0.953] | 0.932 | **0.976** | 1.000 | 1 of 36 |
+| B2b GMM + our head | 0.939 [0.927, 0.950] | 0.917 | 0.959 | 1.000 | 1 of 36 |
+| B3a k-means | 0.450 [0.429, 0.474] | 0.486 | 0.514 | 0.200 | 26 of 36 |
+| B3b k-means + DBSCAN | 0.451 [0.427, 0.475] | 0.504 | 0.504 | 0.037 | **30 of 36** |
+
+Paired against our pipeline on A: B2a -0.043 [-0.055, -0.032], B2b -0.047
+[-0.058, -0.036], B3a -0.535 [-0.558, -0.510]. On C: B2a **+0.056
+[0.035, 0.072]**, B2b +0.038 [0.026, 0.049].
+
+### The protocol's criteria
+
+- **§6 first bullet fired.** B2a beats us on C (+0.056, interval clear of 0)
+  and ties us on D (1.000). So **"the sheet bootstrap is what makes those
+  cases work" is not supported.** A two-component GMM on elevation and
+  reflectance also handles both strata, and does better on the land below
+  the water level. What C and D show is that *elevation alone* fails there,
+  not that our bootstrap is what fixes it. Restate the claim accordingly.
+- **§6 second bullet did not fire.** B2b is far outside our interval on both
+  sites (Pielach 0.443 against 0.911; Inn A -0.047 paired). Our head trained
+  on GMM labels reproduces the GMM's errors rather than repairing them, so
+  the labels, not the head, decide the outcome — consistent with §13.
+- **§6 third bullet did not fire.** B1b does not beat us on Pielach; the
+  two are indistinguishable (-0.002 [-0.023, 0.031]). We may say the
+  pipeline **matches the reference group's own published water surface
+  model** there, which is a stronger and fairer statement than matching our
+  own elevation rule. Note B1b is given the same 0.30 m headroom our
+  geometry stage gets; at 0.00 m the same raster scores 0.667.
+
+### What this adds to the paper
+
+- **The generality claim now has external support, and it is the main
+  result.** No baseline works on both sites. B1 exists only on Pielach.
+  B2 reaches 0.942 on Inn and collapses to 0.454 on Pielach. B3 fails on
+  both. Our one configuration is 0.911 and 0.986.
+- **Why B2 collapses on Pielach** (measured 2026-12-02, same script's
+  functions): its two components separate bright from dark, not water from
+  land, and the sign of the contrast differs between sites. On Pielach the
+  component it calls water has median reflectance -15.0 dB against -24.0 dB
+  for the other, and 43.1% of its water calls sit above 260.75 m, i.e. on
+  the banks and in the canopy; on Inn the water component is the brighter
+  one (-4.6 against -9.2 dB) and the split works. This is §12's
+  "reflectance rank does not transfer", now visible in a competing method,
+  and it is the case the sheet bootstrap was designed for: it splits
+  reflectance *within an isolated surface layer*, where the histogram is
+  bimodal (§14).
+- **A label-free method beats us on the limit we already knew about.** B3b
+  recovers 30 of the 36 bright shallow-margin points (B3a 26) where we get
+  3 and the elevation rule gets 36. Waveform clustering sees that case; our
+  learned heads do not. Concrete direction for future work. **Do not tune
+  on it** — both test sets are now used.
+- **Honest summary of the comparison:** across both sites our configuration
+  is the only one that works everywhere, but on any single site a simpler
+  published method either matches it (B1b on Pielach) or beats it on a
+  specific stratum (B2a on Inn C, B3b on Inn E). The paper must say this.
+
+### Limits of this comparison
+
+- B2 and B3 are our reading of abstracts, not reproductions; a reviewer may
+  say we implemented them badly. State the abstract-only limitation, cite
+  C4 and C5, and ship the implementation.
+- B3 was designed for an infrared channel.
+- B1 is only possible where the provider publishes a water surface, which is
+  precisely the labelled-input case our method avoids.
+- Both evaluation sets had been used once before this comparison; the
+  baselines were scored on them once, with no tuning, but they are no longer
+  untouched ground for anything that follows.

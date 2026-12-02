@@ -32,7 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "src" / "diagnostics"), str(ROOT / "scripts")]
 
 import ablate_models as ab                                              # noqa: E402
-import audit_pielach_validation as pv                                   # noqa: E402
+import audit_pielach_validation as pv
+import evaluate_baselines as bl                                   # noqa: E402
 import diagnose_bootstrap as db                                         # noqa: E402
 import evaluate_inn_testset as ts                                       # noqa: E402
 import measure_transfer as mt                                           # noqa: E402
@@ -95,6 +96,9 @@ def required_inputs() -> dict[str, list[Path]]:
                                            pv.FINAL_CSV, pv.V10_CSV],
         "site profiles": list(mt.DATA_DIRS.values()),
         "Inn labels": [ts.NOLOOK_DIR, ROOT / "data" / "Inn_DeepLearning_labels"],
+        "section 17 (baselines)": [bl.WSM_TIF, bl.PIELACH_GRIDS, bl.PIELACH_FEATURES,
+                                   bl.INN_CACHE / "features.parquet",
+                                   bl.INN_CACHE / "waveform_grids_norm.npy"],
     }
 
 
@@ -120,6 +124,8 @@ class Results:
     pielach_audit: dict           # audit_pielach_validation (section 11)
     diagnosis: dict               # diagnose_bootstrap diagnosis (section 14)
     profiles: dict                # verify_ledger.site_profile per site
+    baselines: dict               # evaluate_baselines report (section 17)
+    gmm: dict                     # why B2 collapses on Pielach (section 17)
 
 
 def without_samples(rows: list[dict]) -> list[dict]:
@@ -157,11 +163,37 @@ def diagnose_bootstrap() -> dict:
         return db.diagnosis(features, db.inn_regions(features[mt.INN]))
 
 
+def score_baselines() -> dict:
+    """Section 17: the external label-free baselines, re-run from saved inputs."""
+    pielach, inn = bl.pielach_inputs(), bl.inn_inputs()
+    pielach_rows = bl.score_pielach(pielach, bl.pielach_predictions(pielach))
+    inn_rows = bl.score_inn(inn, bl.inn_predictions(inn))
+    return {"pielach": bl.plain(pielach_rows),
+            "pielach_paired": bl.plain(bl.paired(pielach_rows, ("site", "stratum"))),
+            "inn": bl.plain(ts.drop_intervals(inn_rows)),
+            "inn_paired": bl.plain(ts.drop_intervals(
+                bl.paired(inn_rows, ("site", "fit", "stratum"))))}
+
+
+GMM_BANK_Z_M = 260.75          # top of the Pielach water surface model (section 17)
+
+
+def gmm_diagnosis() -> dict:
+    """Why B2 collapses on Pielach: its split is bright against dark."""
+    data = bl.pielach_inputs()
+    z = data["cloud"]["z"].to_numpy()
+    reflectance = data["cloud"]["reflectance_dB"].to_numpy()
+    called_water = bl.gmm_water(z, reflectance) == 1
+    return {"water_reflectance_p50": float(np.median(reflectance[called_water])),
+            "land_reflectance_p50": float(np.median(reflectance[~called_water])),
+            "water_above_bank_share": float(np.mean(z[called_water] > GMM_BANK_Z_M))}
+
+
 def regenerate() -> Results:
     profiles = {site: vl.site_profile(mt.raw_cloud(site)) for site in (mt.PIELACH, mt.INN)}
     return Results(testset=score_testset(), unified=score_unified(), ablation=score_ablation(),
                    pielach_audit=audit_pielach(), diagnosis=diagnose_bootstrap(),
-                   profiles=profiles)
+                   profiles=profiles, baselines=score_baselines(), gmm=gmm_diagnosis())
 
 
 # --------------------------------------------------------------------------
@@ -195,6 +227,10 @@ def unified_contrast(r: Results, spec: ab.FitSpec, against: str) -> dict:
 def ablation_contrast(r: Results, spec: ab.FitSpec, arm_name: str) -> dict:
     return mt.pick(r.ablation["contrasts"], fit=spec.name, labels=mt.HONEST,
                    contrast=f"{arm_name}  minus  {ab.ARM_FULL}")
+
+
+def baseline(r: Results, where: str, method: str, **keys) -> dict:
+    return mt.pick(r.baselines[where], method=method, **keys)
 
 
 def with_interval(row: dict, key: str = "value") -> tuple[float, ...]:
@@ -423,8 +459,64 @@ def profile_headlines() -> list[Headline]:
     ]
 
 
+def baseline_headlines() -> list[Headline]:
+    """Section 17: the external baselines, scored once."""
+    def pielach(method, key="pielach"):
+        return lambda r: with_interval(baseline(r, key, method))
+
+    def inn(method, stratum, fit=None, key="inn"):
+        return lambda r: with_interval(baseline(r, key, method, fit=fit or SEED_42,
+                                                stratum=stratum))
+
+    def inn_count(method, stratum):
+        return lambda r: baseline(r, "inn", method, fit=SEED_42,
+                                  stratum=stratum)["water_correct"]
+
+    return [
+        Headline("17", "Pielach B1b (published WSM, 0.30 m) F1",
+                 (0.909, 0.854, 0.947), 3, pielach(bl.B1B)),
+        Headline("17", "Pielach B1a (published WSM, 0.00 m) F1",
+                 (0.667, 0.596, 0.703), 3, pielach(bl.B1A)),
+        Headline("17", "Pielach B1b minus our pipeline, F1",
+                 (-0.002, -0.023, 0.031), 3, pielach(bl.B1B, "pielach_paired")),
+        Headline("17", "Pielach B2a F1", (0.454, 0.318, 0.539), 3, pielach(bl.B2A)),
+        Headline("17", "Pielach B2b F1", (0.443, 0.306, 0.528), 3, pielach(bl.B2B)),
+        Headline("17", "Pielach B3a F1", (0.484, 0.366, 0.568), 3, pielach(bl.B3A)),
+        Headline("17", "Inn A B2a balanced accuracy, strict",
+                 (0.942, 0.930, 0.953), 3, inn(bl.B2A, ts.STRATUM_ALL)),
+        Headline("17", "Inn A B2b balanced accuracy, strict",
+                 (0.939, 0.927, 0.950), 3, inn(bl.B2B, ts.STRATUM_ALL)),
+        Headline("17", "Inn A B3a balanced accuracy, strict",
+                 (0.450, 0.429, 0.474), 3, inn(bl.B3A, ts.STRATUM_ALL)),
+        Headline("17", "Inn A B2a minus our pipeline",
+                 (-0.043, -0.055, -0.032), 3,
+                 inn(bl.B2A, ts.STRATUM_ALL, key="inn_paired")),
+        Headline("17", "Inn C B2a land recall",
+                 (0.976, 0.927, 0.997), 3, inn(bl.B2A, ts.STRATUM_BELOW)),
+        Headline("17", "Inn C B2a minus our pipeline, land recall",
+                 (0.056, 0.035, 0.072), 3,
+                 inn(bl.B2A, ts.STRATUM_BELOW, key="inn_paired")),
+        Headline("17", "Inn D B2a land recall", (1.0, 1.0, 1.0), 3,
+                 inn(bl.B2A, ts.STRATUM_SPIT)),
+        Headline("17", "Inn D B3b land recall", (0.037, 0.012, 0.068), 3,
+                 inn(bl.B3B, ts.STRATUM_SPIT)),
+        Headline("17", "Inn E B3b water, of 36", (30.0,), 0, inn_count(bl.B3B, ts.STRATUM_SHALLOW)),
+        Headline("17", "Inn E B2a water, of 36", (1.0,), 0, inn_count(bl.B2A, ts.STRATUM_SHALLOW)),
+        Headline("17", "Inn E B3a water, of 36", (26.0,), 0, inn_count(bl.B3A, ts.STRATUM_SHALLOW)),
+        Headline("17", "Inn A B3b balanced accuracy, strict",
+                 (0.451, 0.427, 0.475), 3, inn(bl.B3B, ts.STRATUM_ALL)),
+        Headline("17", "Pielach B2a water reflectance p50, dB", (-15.0,), 1,
+                 lambda r: r.gmm["water_reflectance_p50"]),
+        Headline("17", "Pielach B2a land reflectance p50, dB", (-24.0,), 1,
+                 lambda r: r.gmm["land_reflectance_p50"]),
+        Headline("17", f"Pielach B2a water calls above {GMM_BANK_Z_M} m", (0.431,), 3,
+                 lambda r: r.gmm["water_above_bank_share"]),
+    ]
+
+
 def headlines() -> list[Headline]:
-    return test_headlines() + unified_headlines() + ablation_headlines() + profile_headlines()
+    return (test_headlines() + unified_headlines() + ablation_headlines()
+            + profile_headlines() + baseline_headlines())
 
 
 def matches(recorded, regenerated, digits: int) -> bool:
@@ -675,11 +767,49 @@ def table_profiles(r: Results) -> None:
     ])
 
 
+BASELINE_ORDER = (bl.B1A, bl.B1B, bl.B2A, bl.B2B, bl.B3A, bl.B3B, bl.OURS)
+BASELINE_STRATA = (ts.STRATUM_ALL, ts.STRATUM_NEW, ts.STRATUM_BELOW, ts.STRATUM_SPIT,
+                   ts.STRATUM_SHALLOW)
+
+
+def baseline_cell(rows: list[dict], method: str, **keys) -> str:
+    found = [r for r in rows if r["method"] == method
+             and all(r.get(k) == v for k, v in keys.items())]
+    if not found:
+        return NOT_RUN
+    row = found[0]
+    if row["stratum"] in ts.COUNT_ONLY:
+        return f"{row['water_correct']} of {row['n']}"
+    return interval_text(row["value"], row.get("value_ci95"))
+
+
+def table_baselines(r: Results) -> None:
+    rows = []
+    for method in BASELINE_ORDER:
+        row = {"method": method,
+               "Pielach F1": baseline_cell(r.baselines["pielach"], method)}
+        for stratum in BASELINE_STRATA:
+            row[f"Inn {stratum.split()[0]}"] = baseline_cell(
+                r.baselines["inn"], method, fit=SEED_42, stratum=stratum)
+        rows.append(row)
+    write_table("T5_baselines", "T5. External label-free baselines, scored once",
+                pd.DataFrame(rows), [
+        "Protocol: context/baseline_protocol.md, frozen before any score; results in "
+        "paper_context.md section 17. Pielach: F1 on the Mandlburger matches. Inn: strict "
+        "balanced accuracy (A, B) or recall (C, D, E), seed 42, no-look labels.",
+        "B1 is the reference dataset's own published water surface model; it exists only "
+        "on Pielach. B2 and B3 are reimplementations of designs read as abstracts only "
+        "(related_work.md C4, C5), and B3 was published for an infrared channel.",
+        "Inn E is 36 points in 3 blocks: a count, not a rate.",
+    ])
+
+
 def write_tables(r: Results, checks: pd.DataFrame) -> None:
     table_headline(r)
     table_strata(r)
     table_ablation(r)
     table_profiles(r)
+    table_baselines(r)
     write_table("headline_checks", "Headline numbers: recorded against regenerated",
                 checks.drop(columns="match"),
                 ["`source` is the section of context/paper_context.md (or CLAUDE.md) holding "
@@ -739,6 +869,7 @@ def write_figures(r: Results) -> None:
     figs.the_limit(inn, strata, pielach, FIGURE_DIR)
     figs.pielach_result_map(pielach, FIGURE_DIR)
     figs.method_schematic(FIGURE_DIR)
+    figs.baseline_comparison(r.baselines, FIGURE_DIR)
 
 
 def pielach_features() -> pd.DataFrame:
