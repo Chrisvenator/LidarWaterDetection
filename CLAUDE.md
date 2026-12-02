@@ -184,16 +184,24 @@ Outputs go to `runs/<dataset>/` (`Workspace`), never into the repo-level
 **Five failure modes worth knowing** (all auto-detected):
 - **Full-record waveforms.** Pielach's SVB export stores only samples around
   each echo, so `times[0]` is the first return. Inn's export digitises the
-  whole range gate — ~700 samples, first ~550 pre-trigger noise. Anchoring
-  the 200-bin grid at `times[0]` captured 7.8% of Inn's waveform energy;
-  `grid_origin="first_return"` raises it to 87%.
+  whole range gate — ~700 samples, first ~535 pre-trigger noise. Anchoring
+  the 200-bin grid at `times[0]` captured 8.0% of Inn's waveform energy;
+  `grid_origin="first_return"` raises it to 87% (re-measured 2026-11-16,
+  `python src/diagnostics/verify_ledger.py`; an earlier "7.8%" was off).
 - **Pulse length.** `energy_concentration` = share of energy in a fixed
   30-bin window sized to Pielach's ~60-bin pulse; the geometry stage gates
-  surface candidates at `> 0.85`. Inn's returns span ~153 bins, so no point
-  reaches 0.85 — the gate passed 48.6% of Pielach but 0.78% of Inn, leaving
-  79 RANSAC candidates and aborting the stage. The threshold is rebased by
-  percentile (0.294 on Inn → 13,481 candidates). The *window* is not
-  rebased, so the feature is weaker on very different pulse lengths.
+  surface candidates at `> 0.85`. Inn's returns occupy ~150 grid bins
+  (Pielach: 41), so almost no point reaches 0.85 — the gate passed 48.6% of
+  Pielach but 0.8% of Inn's un-gated probe records, leaving 79 RANSAC
+  candidates and aborting the stage. The threshold is rebased by
+  percentile (0.294 on Inn → 13,481 candidates). Both counts were taken
+  with the shipped Pielach model run on Inn (site standardisation) and are
+  62 / 13,819 with today's features; with the per-site fit they are 2,174 /
+  19,253, so the stage would no longer abort (`verify_ledger.py`,
+  2026-11-16). The *window* is not rebased, so the feature is weaker on
+  very different pulse lengths. **Known mismatch:** the gate is derived on
+  un-gated grids but applied to the noise-gated feature, so 0.294 passes
+  57.0% of Inn, not the intended 48.6%.
 - **Full-record noise pedestal.** ~80% of a full-range-gate record is
   digitiser noise above zero, so `n_gaps`/`n_clusters`/`active_bins_ratio`
   measure the recording format, and the WCN's occupancy-mask channel goes
@@ -201,8 +209,8 @@ Outputs go to `runs/<dataset>/` (`Workspace`), never into the repo-level
   moved `n_gaps` +4.86 sigma -> -0.81, `n_clusters` likewise,
   `energy_ratio_late` +3.02 -> +0.66. `WcnConfig.standardize="site"`
   recomputes the scalar z-scoring from the cloud under test (the shipped
-  stats saturated the net to 97.6% water; site stats give 68.6%) — a
-  mitigation only: head agreement stays ~39% either way. Cross-site
+  stats saturated the net to 97.6% water; site stats give 68.3%) — a
+  mitigation only: head agreement stays ~40% either way (39.8% / 42.5%). Cross-site
   inference is a smoke test, not a result.
 - **Reflectance excluded from the WCN.** WCN v9's 11 scalar features are all
   dimensionless by design — `reflectance_dB` is left out because its dB scale
@@ -236,9 +244,10 @@ Outputs go to `runs/<dataset>/` (`Workspace`), never into the repo-level
   agrees with their neighbours' (a coherent sheet), and split those by the
   median reflectance of the *surface layer only*. Isolating the surface is
   what makes the reflectance histogram bimodal — over all points the deepest
-  Otsu valley falls inside the water mode (-7.10 dB, 61.0% balanced accuracy
-  on the 65 picked points); over surface layers it lands at -0.46 dB and
-  97.2% (100% water, 94.4% land), within 0.7 dB of the 65-point optimum. It
+  Otsu valley falls inside the water mode (-7.05 dB, 61.0% balanced accuracy
+  on the 65 picked points); over surface layers it lands at -0.22 dB and
+  97.2% (100% water, 94.4% land), within 0.5 dB of the 65-point optimum
+  (re-measured 2026-11-16; earlier notes said -7.10 / -0.46 dB). It
   also holds on the hand-drawn regions (96.2% [94.8, 97.6]) where a bare
   reflectance cut collapses to 70.5%, so isolating the surface layer is doing
   real work.
@@ -248,7 +257,7 @@ Outputs go to `runs/<dataset>/` (`Workspace`), never into the repo-level
   `method="sheet"` instead** (2026-11-14, `python
   src/diagnostics/diagnose_bootstrap.py`, `context/paper_context.md` §14).
   On Pielach 49.5% of cells have their top >= 3 m above the water level and
-  only 26.7% have it at the level, and canopy is as dark as water (point
+  only 26.6% have it at the level, and canopy is as dark as water (point
   reflectance p50 -23.1 dB against -24.6 dB), so the top-surface split marks
   crowns as water and labels 15% of the eye-checked water band water (F1
   0.290 on its own). `"sheet"` replaces each cell's top with the top of its
@@ -275,7 +284,9 @@ Outputs go to `runs/<dataset>/` (`Workspace`), never into the repo-level
   loading or training a model. Phase 3b (waterbed reconstruction) switches off
   the same way below `BedReconstructionConfig.min_canopy_frac` — with no crowns
   there is no water hidden under them, and on Inn it was inventing 17.9% of the
-  cloud as a class the site does not contain.
+  cloud as a class the site does not contain (measured with the shipped
+  Pielach model on Inn; 17.8% today. With the per-site fit, forcing it on
+  relabels 0.8%).
 
 **Inn evaluation labels — read before quoting any Inn number.** Audited
 2026-11-11 (`context/paper_context.md` §11, `src/diagnostics/audit_inn_labels.py`):
@@ -314,8 +325,12 @@ land point counts as right) the same output is 99.5%. Elevation rule
 wrong by construction the pipeline wins: land 1.6 m below the level, recall
 0.92 against 0; gravel spit at the level, 1.00 against 0.04 (pre-registered
 criterion met, both seeds). Where it loses: 36 bright points under a few cm
-of water at the bank — pipeline 2-3 of 36, elevation 36 of 36 (same shape as
-the Pielach margin under-call; cause not diagnosed on Inn).
+of water at the bank — pipeline 2-3 of 36, elevation 36 of 36. Diagnosed 2026-11-16
+(`python src/diagnostics/diagnose_inn_margin.py`): same symptom as the
+Pielach margin under-call, mostly a different branch. 27 of the 32 land
+calls lie outside the footprint, where both heads say land (median
+`wcn_proba` 0.008, +1.4 dB, 6 peaks) and geometry is never asked; only 5-6
+are the 0.5 guard vetoing geometry inside the footprint.
 
 Base configuration (all three flags off), current code, fresh fit: **99.4%
 [99.1, 99.7]** on the regions, **96.6% [91.4, 100]** on the 65. All three flags
@@ -378,7 +393,7 @@ Raw data at `data/` (gitignored):
 | `data/Pielach/point_cloud_df.txt` | ~19 MB | ~234k rows: `x, y, z, _riegl.reflectance` (dB, negative values) |
 | `data/Pielach/waveform_df.txt` | ~92 MB | Same row count: `Time [SI], Amplitude [ADC]` (stored as Python list strings) |
 | `data/Inn_DeepLearning/point_cloud_df_inn.txt` | ~19 MB | 230,559 rows, same columns; z 377.5–386.4 m |
-| `data/Inn_DeepLearning/waveform_df_inn.txt` | ~795 MB | Full-range-gate records: median 415 samples/row spanning t 0–700, noise floor ~35 ADC |
+| `data/Inn_DeepLearning/waveform_df_inn.txt` | ~795 MB | Full-range-gate records: median ~410 samples/row spanning t 0–700, first return near sample 535, noise floor (10th percentile) ~27 ADC |
 
 - Coordinates: ETRS89/UTM 33N (EPSG: 25833), local-offset (x ≈ -269, y ≈ 97, z ≈ 261–264)
 - One waveform row can correspond to multiple point cloud rows (shared pulse, multiple extracted echoes)
