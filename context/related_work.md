@@ -1025,7 +1025,7 @@ specified; **44** IHO S-57 object; **45** no-bottom-found-at. A revision
 Result: 40 and 41 in the reference follow the profile; 9 in the topographic
 file follows LAS 1.4; **43 does not** — the dataset uses it for water-column
 outliers, the profile for submerged objects. Our notes and §6 of
-`paper_context.md` say "43 submerged"; the paper must say "43, used by the
+`paper_context.md` said "43 submerged" (fixed 2026-12-02); the paper must say "43, used by the
 dataset for water-column returns".
 
 ---

@@ -291,7 +291,7 @@ discriminative power is reduced even once the gate is corrected.
 sample, so ~80% of each record is digitiser noise sitting well above zero.
 The gap, cluster and occupancy features then describe the *recording format*
 rather than the returns, and the WCN's occupancy-mask input channel — which
-on an SVB export marks where the echo clusters are — becomes all-ones and
+on an echo-block record (Pielach's form) marks where the echo clusters are — becomes all-ones and
 carries no information. `FeatureConfig.noise_gate` drops samples at the
 noise floor, recovering the sparse echo-only form. Measured on Inn, this
 pulled `n_gaps` from +4.86 sigma of the Pielach training distribution to

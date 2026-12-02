@@ -124,7 +124,7 @@ def echo_window(times: np.ndarray, amps: np.ndarray, edge_adc: float,
                 min_peak_adc: float) -> tuple[np.ndarray, np.ndarray]:
     """Keep only the sample runs that hold an echo, on a common pedestal.
 
-    This is what an SVB export looks like from the outside: each stored
+    This is what an echo-block record (Pielach's form) looks like: each stored
     segment starts and ends where the return meets the noise.
     """
     level = amps - feature_stage._noise_floor(amps, FeatureConfig())
@@ -222,7 +222,7 @@ def variant_cloud(site: str, variant: str, params: dict) -> PointCloud:
 
 def build_variant(site: str, variant: str) -> tuple[PointCloud, FeatureConfig]:
     """Native keeps the production extraction; every re-export is read the way
-    Pielach's SVB export is (grid anchored at the first stored sample, no gate)."""
+    Pielach's echo-block records are (grid anchored at the first stored sample, no gate)."""
     if variant == NATIVE:
         cloud = raw_cloud(site)
         return cloud, derive_site_config(cloud)[0].features

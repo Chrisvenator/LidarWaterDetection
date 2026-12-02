@@ -80,7 +80,7 @@ class FeatureConfig:
 
     # Full-record digitisations store the whole range gate, so most samples
     # are noise. Gating them away restores the sparse, echo-only record an
-    # SVB export produces, which is what the gap/cluster/occupancy features
+    # echo-block recording mode produces (Pielach's form), which is what the gap/cluster/occupancy features
     # and the WCN's occupancy-mask channel assume. Set by derive_site_config.
     noise_gate: bool = False
     noise_gate_k: float = 3.0              # keep samples > floor + k * (median - floor)

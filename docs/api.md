@@ -208,7 +208,7 @@ values — re-derive per site.
 | `grid_origin` | `"first_sample"` | Which sample maps to grid bin 0: `"first_sample"` for SVB-clustered records, `"first_return"` for full-range-gate digitisations. Set by `derive_site_config` |
 | `grid_noise_percentile` | 10.0 | Amplitude percentile taken as the noise floor (`first_return` only) |
 | `grid_return_frac` | 0.10 | Return starts at `floor + frac * (max - floor)` (`first_return` only) |
-| `noise_gate` | `False` | Drop samples at the digitiser noise floor, recovering the sparse echo-only record an SVB export produces. Set by `derive_site_config` for full-record digitisations |
+| `noise_gate` | `False` | Drop samples at the digitiser noise floor, recovering the sparse echo-only record of the echo-block recording mode (Pielach's form). Set by `derive_site_config` for full-record digitisations |
 | `noise_gate_k` | 3.0 | Keep samples above `floor + k * (median - floor)` |
 
 ### WcnConfig

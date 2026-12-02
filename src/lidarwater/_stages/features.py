@@ -44,7 +44,7 @@ def _gate_noise(times: np.ndarray, amps: np.ndarray,
                 config: FeatureConfig) -> tuple[np.ndarray, np.ndarray]:
     """Drop samples sitting at the digitiser noise floor.
 
-    An SVB export stores only samples around each echo; a full-record
+    An echo-block record (Pielach's form) holds only samples around each echo; a full-record
     digitisation stores the entire range gate, so its gap, cluster and
     occupancy features describe the recording format rather than the
     returns. Gating recovers the sparse form those features assume.
