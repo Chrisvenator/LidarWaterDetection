@@ -69,5 +69,21 @@
 | CLAUDE.md | Inn water level (m) | 380.76 | 380.76 |
 | CLAUDE.md | Inn z shift (m) / reflectance shift, p95 (dB) | 120.5, 14.1, 5.6 | 120.5, 14.1, 5.6 |
 | CLAUDE.md | Inn energy gate / share above 3 m | 0.294, 0.013 | 0.294, 0.013 |
+| 17 | Pielach B1b (published WSM, 0.30 m) F1 | 0.909, 0.854, 0.947 | 0.909, 0.854, 0.947 |
+| 17 | Pielach B1a (published WSM, 0.00 m) F1 | 0.667, 0.596, 0.703 | 0.667, 0.596, 0.703 |
+| 17 | Pielach B1b minus our pipeline, F1 | -0.002, -0.023, 0.031 | -0.002, -0.023, 0.031 |
+| 17 | Pielach B2a F1 | 0.454, 0.318, 0.539 | 0.454, 0.318, 0.539 |
+| 17 | Pielach B2b F1 | 0.443, 0.306, 0.528 | 0.443, 0.306, 0.528 |
+| 17 | Pielach B3a F1 | 0.484, 0.366, 0.568 | 0.484, 0.366, 0.568 |
+| 17 | Inn A B2a balanced accuracy, strict | 0.942, 0.930, 0.953 | 0.942, 0.930, 0.953 |
+| 17 | Inn A B2b balanced accuracy, strict | 0.939, 0.927, 0.950 | 0.939, 0.927, 0.950 |
+| 17 | Inn A B3a balanced accuracy, strict | 0.450, 0.429, 0.474 | 0.450, 0.429, 0.474 |
+| 17 | Inn A B2a minus our pipeline | -0.043, -0.055, -0.032 | -0.043, -0.055, -0.032 |
+| 17 | Inn C B2a land recall | 0.976, 0.927, 0.997 | 0.976, 0.927, 0.997 |
+| 17 | Inn C B2a minus our pipeline, land recall | 0.056, 0.035, 0.072 | 0.056, 0.035, 0.072 |
+| 17 | Inn D B2a land recall | 1.000, 1.000, 1.000 | 1.000, 1.000, 1.000 |
+| 17 | Inn D B3b land recall | 0.037, 0.012, 0.068 | 0.037, 0.012, 0.068 |
+| 17 | Inn E B3b water, of 36 | 30 | 30 |
+| 17 | Inn E B2a water, of 36 | 1 | 1 |
 
 - `source` is the section of context/paper_context.md (or CLAUDE.md) holding the recorded value. `python scripts/make_paper.py` fails if any row differs.
