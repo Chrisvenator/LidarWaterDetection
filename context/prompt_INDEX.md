@@ -8,11 +8,23 @@ new window, select Opus (Fable access ended 2026-11-16), and say:
 Nothing in this folder needs the planning session's history: every prompt is
 self-contained.
 
+## Status (2026-12-02)
+
+- **Task 1, citations: done and merged** (PR #16). Headline: B2 and B3 are
+  *not* reimplementations of C4 and C5; the wording is fixed throughout, and
+  label-free green-channel classification turns out not to be new (C4a).
+  See `related_work.md`, "Reimplementation fidelity".
+- **Task 3, archive: done and merged** (PR #17). 60 files, 1.5 GB, verified
+  from a fresh clone. Blocked on the author: the Inn data has no known owner
+  or licence. See `context/archive_deposit.md` §3.
+- **Task 2, prose: blocked** on the venue decision, which is with the
+  supervisor.
+- **Tasks 4 and 5: ready**, and independent of the venue.
+
 ## Precondition
 
-Branch `baselines` (5 commits: `83a2b2f`, `c96b166`, `4221003`, `d5fffaf`,
-`4e25ee9`) must be pushed and merged into `master` first. Every prompt
-branches off `master` and assumes §17 of `context/paper_context.md` exists.
+Every prompt branches off `master`, which now holds §17 of
+`context/paper_context.md` and the merged results of tasks 1 and 3.
 
 ## The tasks
 
