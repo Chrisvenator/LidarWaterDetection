@@ -85,5 +85,10 @@
 | 17 | Inn D B3b land recall | 0.037, 0.012, 0.068 | 0.037, 0.012, 0.068 |
 | 17 | Inn E B3b water, of 36 | 30 | 30 |
 | 17 | Inn E B2a water, of 36 | 1 | 1 |
+| 17 | Inn E B3a water, of 36 | 26 | 26 |
+| 17 | Inn A B3b balanced accuracy, strict | 0.451, 0.427, 0.475 | 0.451, 0.427, 0.475 |
+| 17 | Pielach B2a water reflectance p50, dB | -15.0 | -15.0 |
+| 17 | Pielach B2a land reflectance p50, dB | -24.0 | -24.0 |
+| 17 | Pielach B2a water calls above 260.75 m | 0.431 | 0.431 |
 
 - `source` is the section of context/paper_context.md (or CLAUDE.md) holding the recorded value. `python scripts/make_paper.py` fails if any row differs.

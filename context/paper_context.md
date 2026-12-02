@@ -178,7 +178,7 @@ shipped point cloud behind the 0.911 of §11.
 | T3 | `T3_ablation_{F1,balanced_accuracy,paired}` | arms of the unified fits (§14) next to the §13 fits |
 | T4 | `T4_site_profiles` | `derive_site_config` measurements, both sites |
 | T5 | `T5_baselines` | external label-free baselines on both sites, Inn strata A–E (§17) |
-| – | `headline_checks` | 83 recorded-against-regenerated checks |
+| – | `headline_checks` | 88 recorded-against-regenerated checks |
 | – | `ledger_checks.json`, `inn_stratum_E_diagnosis.{json,csv}` | §16 |
 
 Gaps to state in the paper: Pielach was never run with flags on (T1 cell
@@ -1158,8 +1158,8 @@ commit `c96b166`, frozen before the scoring run and exercised only on random
 labels. One scoring run (`runs/baselines/score_run.log`, 24 s, no fit);
 nothing changed or re-scored afterwards. Every number below:
 `runs/baselines/baseline_results.json` / `baseline_tables.txt`, and
-`paper/tables/T5_baselines.md`. `scripts/make_paper.py` now asserts 83
-headline numbers, 16 of them from this section, and draws
+`paper/tables/T5_baselines.md`. `scripts/make_paper.py` now asserts 88
+headline numbers, 21 of them from this section, and draws
 `paper/figures/fig7_baseline_comparison`.
 
 The script reproduces our own recorded values exactly as a check on the

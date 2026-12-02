@@ -125,6 +125,7 @@ class Results:
     diagnosis: dict               # diagnose_bootstrap diagnosis (section 14)
     profiles: dict                # verify_ledger.site_profile per site
     baselines: dict               # evaluate_baselines report (section 17)
+    gmm: dict                     # why B2 collapses on Pielach (section 17)
 
 
 def without_samples(rows: list[dict]) -> list[dict]:
@@ -174,11 +175,25 @@ def score_baselines() -> dict:
                 bl.paired(inn_rows, ("site", "fit", "stratum"))))}
 
 
+GMM_BANK_Z_M = 260.75          # top of the Pielach water surface model (section 17)
+
+
+def gmm_diagnosis() -> dict:
+    """Why B2 collapses on Pielach: its split is bright against dark."""
+    data = bl.pielach_inputs()
+    z = data["cloud"]["z"].to_numpy()
+    reflectance = data["cloud"]["reflectance_dB"].to_numpy()
+    called_water = bl.gmm_water(z, reflectance) == 1
+    return {"water_reflectance_p50": float(np.median(reflectance[called_water])),
+            "land_reflectance_p50": float(np.median(reflectance[~called_water])),
+            "water_above_bank_share": float(np.mean(z[called_water] > GMM_BANK_Z_M))}
+
+
 def regenerate() -> Results:
     profiles = {site: vl.site_profile(mt.raw_cloud(site)) for site in (mt.PIELACH, mt.INN)}
     return Results(testset=score_testset(), unified=score_unified(), ablation=score_ablation(),
                    pielach_audit=audit_pielach(), diagnosis=diagnose_bootstrap(),
-                   profiles=profiles, baselines=score_baselines())
+                   profiles=profiles, baselines=score_baselines(), gmm=gmm_diagnosis())
 
 
 # --------------------------------------------------------------------------
@@ -487,6 +502,15 @@ def baseline_headlines() -> list[Headline]:
                  inn(bl.B3B, ts.STRATUM_SPIT)),
         Headline("17", "Inn E B3b water, of 36", (30.0,), 0, inn_count(bl.B3B, ts.STRATUM_SHALLOW)),
         Headline("17", "Inn E B2a water, of 36", (1.0,), 0, inn_count(bl.B2A, ts.STRATUM_SHALLOW)),
+        Headline("17", "Inn E B3a water, of 36", (26.0,), 0, inn_count(bl.B3A, ts.STRATUM_SHALLOW)),
+        Headline("17", "Inn A B3b balanced accuracy, strict",
+                 (0.451, 0.427, 0.475), 3, inn(bl.B3B, ts.STRATUM_ALL)),
+        Headline("17", "Pielach B2a water reflectance p50, dB", (-15.0,), 1,
+                 lambda r: r.gmm["water_reflectance_p50"]),
+        Headline("17", "Pielach B2a land reflectance p50, dB", (-24.0,), 1,
+                 lambda r: r.gmm["land_reflectance_p50"]),
+        Headline("17", f"Pielach B2a water calls above {GMM_BANK_Z_M} m", (0.431,), 3,
+                 lambda r: r.gmm["water_above_bank_share"]),
     ]
 
 
