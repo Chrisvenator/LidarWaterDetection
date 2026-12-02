@@ -7,7 +7,7 @@ The archive holds the minimum set of gitignored inputs that
 ``scripts/make_paper.py`` (all headline checks, tables and figures),
 ``src/diagnostics/verify_ledger.py``, ``src/diagnostics/diagnose_inn_margin.py``
 and ``src/diagnostics/evaluate_baselines.py`` read. The set was established by
-tracing every file those four commands open (``context/archive_deposit.md``).
+tracing every file those four commands open or check for (``context/archive_deposit.md``).
 
 Each file's kind is recorded in ``MANIFEST.csv``: ``third_party`` (survey
 data, and labels that store survey points), ``derived_survey`` (our outputs
@@ -65,7 +65,7 @@ TESTSET_FITS = ("inn_unified_seed42_rep0", "inn_unified_seed43_rep0")
 
 # (repo-relative path, kind, group of numbers that needs it). A directory
 # entry means every file below it. Established by tracing every file the four
-# commands open (context/archive_deposit.md).
+# commands open or stat (context/archive_deposit.md).
 INPUTS: tuple[tuple[str, str, str], ...] = (
     ("data/Pielach/point_cloud_df.txt", THIRD_PARTY, PROFILES),
     ("data/Pielach/waveform_df.txt", THIRD_PARTY, PROFILES),
@@ -75,6 +75,8 @@ INPUTS: tuple[tuple[str, str, str], ...] = (
     *((f"runs/inn_testset/{fit}/methods.npz", DERIVED_SURVEY, TESTSET) for fit in TESTSET_FITS),
     *((f"runs/inn_testset/{fit}/fit.npz", DERIVED, MARGIN) for fit in TESTSET_FITS),
     *((f"runs/inn_testset/{fit}/fit_metrics.json", DERIVED, TESTSET) for fit in TESTSET_FITS),
+    # Empty markers: evaluate_inn_testset refuses to score a fit without one.
+    *((f"runs/inn_testset/{fit}/DONE", DERIVED, TESTSET) for fit in TESTSET_FITS),
     *((f"runs/ablation/{fit}/arms.npz", DERIVED_SURVEY, ABLATION) for fit in ABLATION_FITS),
     ("runs/ablation/cache/pielach_derived/features.parquet", DERIVED_SURVEY, BOOTSTRAP),
     ("runs/ablation/cache/inn_derived/features.parquet", DERIVED_SURVEY, BOOTSTRAP),
@@ -89,6 +91,7 @@ INPUTS: tuple[tuple[str, str, str], ...] = (
     ("models/labeling/v6_deep_stats.json", DERIVED, LEDGER),
     ("models/wcn_v9/wcn_refined.pt", DERIVED, LEDGER),
     ("models/wcn_v9/wcn_stats.json", DERIVED, LEDGER),
+    ("models/wcn_v9/wcn_xgb.json", DERIVED, LEDGER),
     ("models/canopy_v1/metrics.json", DERIVED, LEDGER),
 )
 
