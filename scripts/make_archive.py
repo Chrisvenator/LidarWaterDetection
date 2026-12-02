@@ -133,7 +133,7 @@ def copy_inputs() -> list[dict]:
 def write_manifest(rows: list[dict]) -> None:
     for destination in (ARCHIVE_DIR / MANIFEST_NAME, COMMITTED_MANIFEST):
         with destination.open("w", newline="") as handle:
-            writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+            writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
 
