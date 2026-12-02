@@ -1,0 +1,61 @@
+path,bytes,sha256,kind,needed_by
+data/Pielach/point_cloud_df.txt,19397192,1d6d9ad9df049c64a6300cb9d0e05aa1a99d907685492b22ce48d9b885ff8272,third_party,"site profiles (make_paper T4, verify_ledger)"
+data/Pielach/waveform_df.txt,91571286,353c59f2d95a5360a51877c80d6ab5baf7c0a3baafadc998eab1b0db0cb6aff0,third_party,"site profiles (make_paper T4, verify_ledger)"
+data/Inn_DeepLearning/point_cloud_df_inn.txt,18665216,61cd98fa483dbc6027b1c5546f96b861dd2634c3b452bb3ac8a3c8085cb5c161,third_party,"site profiles (make_paper T4, verify_ledger)"
+data/Inn_DeepLearning/waveform_df_inn.txt,794658750,d8210cd9d72f92c8889603eadf83c89e6cfea06559eae573ac6f0d3967309e2f,third_party,"site profiles (make_paper T4, verify_ledger)"
+data/Inn_DeepLearning_labels/deep_water.asc,1551024,6effcc57e6d5aa5a5a64605250ef40df899ebd7e0bb438dfddd198db7ecd13cb,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_labels/dry_riverbed_(land).asc,193881,1dcc90d29ade806651eba0bcc34a826d4988b5794d90c611f2554a397ddd3db8,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_labels/land.txt,890,a26ab6492af31672feb51b4a5f836f6722737630567eb9bf6e790bcdf8394dd1,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_labels/land_and_canopy_1.asc,2146460,c250a7efddaa215fe907e17d474424683016e967078bce3e70c41cf48f872eff,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_labels/land_and_canopy_2.asc,1764354,9e99374ed280a80e46f78c0f368b22087e085a04b298284c16848013681152b3,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_labels/proabably-land.txt,615,c23d49681958d753691eef9fa9a54a3f5d5ade35ac58df49830fdd63ef2ec2f2,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_labels/water.txt,1212,7d42ee5113ac7895e6b2ab3968d45bfec5fa60c3ec43dabdf373f1b6d60ea32a,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_labels/water1.asc,9006447,0995a1784d9fee5fa55311b155c69989662975a098d43a11ffec0c505516aac0,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_labels/water2.asc,4037567,3b216deab83ac77949871b9f68f123bd96e6acc7164331845ea9974cd607c58a,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_labels/water3.asc,1564511,9d52756dd8597a0619164041efc914dafe38ea980fd9fff98131f705ae974729,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/Land1.asc,1933215,e48d4cf5571529ba00f71580992fb709e9b6c87570561aecb856f723e2a00542,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/Land2.asc,2131015,a07b3b9cf998fcb2a2a81d3dcb3be10c3f08a34a5d13a6ee18ac82e8af7915b6,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/Land_below_waterline.asc,210683,28d5fe96dca4033d04baaf903640db61e6c82cbca1714e83b22346767eed9919,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/Landzunge.asc,195134,fc5f07520e30c551147ea595999ffc8f5cfc4f0296a6e47b3c2f850a3e096b57,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/Wasser1.asc,7172085,170ca1c9f25e445f012832c9f52a25036aa11300bdd6872d014323c8ec461635,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/Wasser2.asc,4264513,b1d54ddc7ea0e65867e2f048fc6efecbc4fb8ebc5f6872d182dc7d05744cc143,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/Wasser3.asc,1239004,f62f60ab64b35036061076369948c4c3a4f1b6a71b27f24ad68ebabc1fbaba6a,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/Wasser4.asc,199636,7cb42de8ed110e11bac9768b0340d3aa74519ad86731fe7ff8759f7a0e93d4dd,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/geometry-water.asc,1499,f2ff72bcd9588a67b641b342619983b2941440b220065238927e799c11aa5d07,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/safe-land.asc,666,1ffe909d541e655f6e21a1f74cfa4ee1af3d837156b89c64af7a42bb9b08325c,third_party,"Inn labels (sections 11-17, all four commands)"
+data/Inn_DeepLearning_Labels_nolook/safe-water.asc,792,3a4508583d157aa190d22d24cc1f8429f6402e0d3af4d7e7dcedf73f9b84176d,third_party,"Inn labels (sections 11-17, all four commands)"
+runs/inn_testset/inn_unified_seed42_rep0/methods.npz,2187884,72432e642dc044e86d4216bf3c4ac802ce7e198a5ff3f07ca3e39a7a75bf025a,derived_survey,"section 15 Inn no-look test (make_paper, diagnose_inn_margin, evaluate_baselines)"
+runs/inn_testset/inn_unified_seed43_rep0/methods.npz,2188070,243a7f9942def550109172f118b8a22391282242553fac75357af4bc264c7a3e,derived_survey,"section 15 Inn no-look test (make_paper, diagnose_inn_margin, evaluate_baselines)"
+runs/inn_testset/inn_unified_seed42_rep0/fit.npz,3054356,e821f6ad4ee33ef1f89f595182f82eb1f739f3203aab07b5c4df05e215754e0b,derived,"section 16 Inn E diagnosis (diagnose_inn_margin, verify_ledger)"
+runs/inn_testset/inn_unified_seed43_rep0/fit.npz,3078120,3cc4f63898c9a577540a7a484f47e420cfb9d255c888e977cca2cebf120385d1,derived,"section 16 Inn E diagnosis (diagnose_inn_margin, verify_ledger)"
+runs/inn_testset/inn_unified_seed42_rep0/fit_metrics.json,898,eb5a27840559330401ec79c7184dd1ef1981a5f318b39463baf52eae0b6e9369,derived,"section 15 Inn no-look test (make_paper, diagnose_inn_margin, evaluate_baselines)"
+runs/inn_testset/inn_unified_seed43_rep0/fit_metrics.json,897,d8827a6050efdc904a531306e6025c7fc6f7762cd725aeebe856194d58baefda,derived,"section 15 Inn no-look test (make_paper, diagnose_inn_margin, evaluate_baselines)"
+runs/inn_testset/inn_unified_seed42_rep0/DONE,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,derived,"section 15 Inn no-look test (make_paper, diagnose_inn_margin, evaluate_baselines)"
+runs/inn_testset/inn_unified_seed43_rep0/DONE,0,e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855,derived,"section 15 Inn no-look test (make_paper, diagnose_inn_margin, evaluate_baselines)"
+runs/ablation/inn_derived_seed42_rep0/arms.npz,2265646,9cfb9243c2641949f4e02e7072b39bca0c962cecb5ccd5f5e8638e4f65b8165e,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/inn_derived_seed42_rep1/arms.npz,2265646,9cfb9243c2641949f4e02e7072b39bca0c962cecb5ccd5f5e8638e4f65b8165e,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/inn_derived_seed43_rep0/arms.npz,2262761,f4fdd0e640500b9ad34376d85af0290c063b86f9c1830d0dea119be792d38e75,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/inn_unified_seed42_rep0/arms.npz,2260751,d2f5361d83bb7f30d549788df8dc77a35d0d9f13a5036382a6e40b72be604f14,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/inn_unified_seed43_rep0/arms.npz,2259874,bd820874259909b9246f58b6860c14d2baed3942bcafcd486ef986f5ee660850,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/pielach_derived_seed42_rep0/arms.npz,2389614,b936fccb47fdc96afcddb8e706fbc46c65493ddbec79c3c1c07e7da6fecb3799,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/pielach_pretrained_seed42_rep0/arms.npz,2300896,14f8ea03d563e4b78b7842f93187e79d14ef7e3a16db9e1cc4b0a33479117def,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/pielach_shipped_seed42_rep0/arms.npz,2349863,96bf2c87124cf18d4bf35a9bfdb43262cac168d15956ecaf7db35cb076ec75c9,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/pielach_shipped_seed42_rep1/arms.npz,2349863,96bf2c87124cf18d4bf35a9bfdb43262cac168d15956ecaf7db35cb076ec75c9,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/pielach_shipped_seed43_rep0/arms.npz,2350934,f17150586487b0e858d082c43852a40885599faf4db81b1a9f631305c5d6209a,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/pielach_unified_seed42_rep0/arms.npz,2339505,5af04a6801d537e4b1b3c2c52143781f05be59f6039fca36f3c5599ccb9a3aed,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/pielach_unified_seed43_rep0/arms.npz,2339622,aedfd1be3ef88da39a75a268db702cadd4ee0ea2cfb1cc0698be07b1ca4571c3,derived_survey,sections 13-14 ablation and unified bootstrap (make_paper)
+runs/ablation/cache/pielach_derived/features.parquet,31222470,27bc02526adb645eef1c3c7e3f9c5eb058f8bd1bd25629b44909b3faa8d15d56,derived_survey,section 14 bootstrap diagnosis (make_paper fig 2)
+runs/ablation/cache/inn_derived/features.parquet,28846221,6b440a5834bf032c3ee3bdd84e778fb15e01b3ab9ebc4501800b8b4d722f9efb,derived_survey,section 14 bootstrap diagnosis (make_paper fig 2)
+runs/inn_testset/cache/inn_derived/features.parquet,28846221,6b440a5834bf032c3ee3bdd84e778fb15e01b3ab9ebc4501800b8b4d722f9efb,derived_survey,"Inn features and grids (sections 15-17, all four commands)"
+runs/inn_testset/cache/inn_derived/waveform_grids_norm.npy,184447328,267cb95e396337d5f623e0aac247bae92930c4371fe649e30ebeb7ab6434b7f3,derived_survey,"Inn features and grids (sections 15-17, all four commands)"
+data_processed/features_v9.csv,34379680,8b052c5be2bb4e1060c08b1038cd553afeaee5e8c44bb753f0f252066a51c6e5,derived_survey,"section 17 Pielach baselines (make_paper, evaluate_baselines)"
+data_processed/waveform_grids_norm.npy,187219328,981eb4e53d59dae09abe416bedf0101c56dbeef2ca7a31673a96e4cf8597c8a3,derived_survey,"section 17 Pielach baselines (make_paper, evaluate_baselines)"
+pointclouds/labeled_pointcloud_final.csv,22483637,3452515190e6ea3b5a1eebd4a3c161d494bed1392c93d18867fe62b3483c57ed,derived_survey,section 11 Pielach reference audit (make_paper)
+pointclouds/labeled_pointcloud_v10.csv,46580605,0951129809a6e1ac8c0da0957543395c54d17ea51af05bd6bcd01bc42dc11c0a,derived_survey,section 11 Pielach reference audit (make_paper)
+runs/ablation/cache/pielach_shipped/features.parquet,31222470,27bc02526adb645eef1c3c7e3f9c5eb058f8bd1bd25629b44909b3faa8d15d56,derived_survey,ledger magnitudes (verify_ledger)
+models/labeling/v6_deep.pt,581322,fa019a9d16763dc3c5809dfe328faec1befdab9a807be9a692f00581531f3ec5,derived,ledger magnitudes (verify_ledger)
+models/labeling/v6_deep_stats.json,1717,6dbb8d4d58df74d95943bd3c7872d4043f10d96687944982ca4dc3907b421b05,derived,ledger magnitudes (verify_ledger)
+models/wcn_v9/wcn_refined.pt,5557229,e7bb7816178e7d2b7fd4f4ff10726f60669c1414a45ecbfa87c443feb6a0ef26,derived,ledger magnitudes (verify_ledger)
+models/wcn_v9/wcn_stats.json,1308,a6e56570555af8121b84dd083ec94085e258e659b26e98b215fba8e0359247dc,derived,ledger magnitudes (verify_ledger)
+models/wcn_v9/wcn_xgb.json,2228472,fa77ba504afa756d85ad55644bb6a80d8062da353d06032077527cd0002a75c6,derived,ledger magnitudes (verify_ledger)
+models/canopy_v1/metrics.json,396,ac3b35e19d5f342383c16e93b0b50f87c8a739b97c5807136b3bc19449fe344e,derived,ledger magnitudes (verify_ledger)
