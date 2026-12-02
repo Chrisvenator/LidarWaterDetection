@@ -339,6 +339,26 @@ older 97.4 -> 98.7 -> 99.3 -> 99.9 ladder came from 2026-09-06 models that the
 committed code no longer reproduces — withdrawn, do not quote it. No reach of
 Inn is untouched by flag tuning, so no flags-on figure is a test result.
 
+**External baselines (2026-12-02, `context/baseline_protocol.md` frozen
+first, `python src/diagnostics/evaluate_baselines.py`, §17).** Scored once,
+no fit. On Pielach the reference dataset's own published water surface model
+(`Pielach_20241024_WSM.tif`, record `taz19-r6618`, 55 KB) given the same
+0.30 m headroom as our geometry stage scores F1 0.909 [0.854, 0.947] against
+our 0.911; paired -0.002 [-0.023, 0.031]. So the pipeline **matches the
+provider's own surface**, not just our elevation rule (at 0.00 m the same
+raster scores 0.667). On Inn a two-component GMM on elevation and
+reflectance scores 0.942 [0.930, 0.953] against our 0.986 (paired -0.043
+[-0.055, -0.032]) **but beats us on land below the waterline** (0.976
+against 0.920, paired +0.056 [0.035, 0.072]) and ties on the gravel spit, so
+**Inn strata C and D are not evidence for the sheet bootstrap** — the
+protocol's first criterion fired and the claim is restated in §9. k-means on
+the waveform recovers 30 of the 36 bright shallow-margin points where we get
+3: a label-free method beats us on the known limit. Do not tune on it, both
+test sets are used. No baseline works on both sites: the same GMM collapses
+to F1 0.454 on Pielach, where its components separate bright from dark
+rather than water from land (its "water" has median reflectance -15.0 dB
+against -24.0 dB, and 43.1% of its water calls sit above 260.75 m).
+
 `SurfaceConfig.resolve_uncertain` (default off) decides class 2 by the model's
 own probability instead of emitting it. Residual base-configuration error is
 mostly abstention (uncertain), not misclassification.

@@ -845,6 +845,7 @@ def write_figures(r: Results) -> None:
     figs.the_limit(inn, strata, pielach, FIGURE_DIR)
     figs.pielach_result_map(pielach, FIGURE_DIR)
     figs.method_schematic(FIGURE_DIR)
+    figs.baseline_comparison(r.baselines, FIGURE_DIR)
 
 
 def pielach_features() -> pd.DataFrame:

@@ -415,6 +415,84 @@ def pielach_result_map(view: SiteView, out_dir: Path) -> None:
 
 
 # --------------------------------------------------------------------------
+# Figure 7: no baseline works on both sites
+# --------------------------------------------------------------------------
+
+BASELINE_PANELS = (("Pielach", "pielach", "F1 against the reference matches"),
+                   ("Inn", "inn", "balanced accuracy, no-look labels"))
+OUR_METHOD = "our pipeline (recorded)"      # as evaluate_baselines names it
+OUR_LABEL = "our pipeline, one configuration"
+BASELINE_COLOUR = {"ours": BLUE, "published surface": AQUA, "reimplemented": ORANGE}
+BASELINE_KIND = {"B1": "published surface", "B2": "reimplemented", "B3": "reimplemented"}
+BASELINE_SHORT = {"B1a": "B1a  published water surface, +0.00 m",
+                  "B1b": "B1b  published water surface, +0.30 m",
+                  "B2a": "B2a  GMM on elevation and reflectance",
+                  "B2b": "B2b  GMM labels, our model",
+                  "B3a": "B3a  k-means on the waveform",
+                  "B3b": "B3b  k-means, DBSCAN cleaned"}
+NOT_AVAILABLE = "no published surface for this site"
+
+
+def baseline_rows(results: dict, panel: str) -> dict[str, dict]:
+    """Scored rows for one site, keyed by the label the figure prints.
+
+    Inn carries one row per fit; the figure shows the first seed, as T5 does.
+    """
+    on_site = [r for r in results[panel]
+               if panel == "pielach" or (r["stratum"].startswith("A all")
+                                         and r["fit"] == ts.FIT_NAMES[0])]
+    labelled = {}
+    for row in on_site:
+        code = row["method"][:3]
+        name = BASELINE_SHORT.get(code)
+        if name is not None:
+            labelled[name] = {**row, "kind": BASELINE_KIND[code[:2]]}
+        elif row["method"] == OUR_METHOD:
+            labelled[OUR_LABEL] = {**row, "kind": "ours"}
+    return labelled
+
+
+def baseline_axis(ax: plt.Axes, labels: list[str], rows: dict[str, dict],
+                  title: str, xlabel: str) -> None:
+    ax.set_title(title)
+    ax.set_xlabel(xlabel)
+    ax.set_xlim(0.0, 1.08)            # headroom so a 0.99 value label still fits
+    ax.set_xticks(np.arange(0.0, 1.01, 0.2))
+    ax.set_ylim(len(labels) - 0.5, -0.5)
+    ax.set_yticks(range(len(labels)), labels)
+    ax.grid(axis="x", color=GRIDLINE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    for y, label in enumerate(labels):
+        row = rows.get(label)
+        if row is None:
+            ax.annotate(NOT_AVAILABLE, (0.03, y), va="center", color=MUTED, fontsize=6.5)
+            continue
+        colour = BASELINE_COLOUR[row["kind"]]
+        low, high = row.get("value_ci95", (row["value"], row["value"]))
+        ax.plot([low, high], [y, y], color=colour, linewidth=1.4, solid_capstyle="round")
+        ax.plot(row["value"], y, marker="o", markersize=5, color=colour)
+        ax.annotate(f"{row['value']:.3f}", (row["value"], y), xytext=(0, 6),
+                    textcoords="offset points", ha="center", color=SECONDARY, fontsize=6.5)
+
+
+def baseline_comparison(results: dict, out_dir: Path) -> None:
+    """Figure 7: every label-free method on both sites, intervals included."""
+    use_style()
+    sites = {site: baseline_rows(results, panel) for site, panel, _ in BASELINE_PANELS}
+    labels = list(BASELINE_SHORT.values()) + [OUR_LABEL]
+    fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH_IN, 3.2), sharey=True)
+    fig.subplots_adjust(left=0.31, right=0.99, top=0.88, bottom=0.29, wspace=0.07)
+    for ax, (site, _, xlabel) in zip(axes, BASELINE_PANELS):
+        baseline_axis(ax, labels, sites[site], site, xlabel)
+    handles = [swatch(BASELINE_COLOUR[kind], name) for name, kind in
+               (("our pipeline", "ours"),
+                ("the provider's published water surface", "published surface"),
+                ("published design, reimplemented here", "reimplemented"))]
+    fig.legend(handles=handles, loc="lower center", ncol=2, columnspacing=2.0)
+    save(fig, out_dir, "fig7_baseline_comparison")
+
+
+# --------------------------------------------------------------------------
 # Figure 6: method schematic
 # --------------------------------------------------------------------------
 

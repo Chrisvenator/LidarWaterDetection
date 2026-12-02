@@ -164,6 +164,7 @@ fit) into `paper/figures/` (vector PDF + 300 dpi PNG) and `paper/tables/`
 | 4 | `fig4_the_limit` | Inn stratum E and a Pielach margin section, same three rows | same, and `runs/ablation/pielach_unified_seed42_rep0/arms.npz` |
 | 5 | `fig5_pielach_result_map` | Unified pipeline against the reference per matched point: agreement, false negatives, false positives | same Pielach fit |
 | 6 | `fig6_method_schematic` | Site profile → sheet bootstrap → models → geometry → (canopy); also `.svg` | drawn |
+| 7 | `fig7_baseline_comparison` | **Key figure.** Every label-free method on both sites with intervals: only our row is high in both panels | `runs/baselines/baseline_results.json` (§17) |
 
 Figures 4 and 5 show the *unified* seed-42 Pielach fit (F1 0.903), not the
 shipped point cloud behind the 0.911 of §11.
@@ -176,7 +177,8 @@ shipped point cloud behind the 0.911 of §11.
 | T2 | `T2_inn_strata` | Inn strata A–E, every method |
 | T3 | `T3_ablation_{F1,balanced_accuracy,paired}` | arms of the unified fits (§14) next to the §13 fits |
 | T4 | `T4_site_profiles` | `derive_site_config` measurements, both sites |
-| – | `headline_checks` | 67 recorded-against-regenerated checks |
+| T5 | `T5_baselines` | external label-free baselines on both sites, Inn strata A–E (§17) |
+| – | `headline_checks` | 83 recorded-against-regenerated checks |
 | – | `ledger_checks.json`, `inn_stratum_E_diagnosis.{json,csv}` | §16 |
 
 Gaps to state in the paper: Pielach was never run with flags on (T1 cell
@@ -370,7 +372,7 @@ Open:
       all gitignored: archive them (about 3 GB) with a DOI or the one-command
       claim holds only on this machine.
 - [ ] Supplementary transfer figures (§4), if the transfer study stays in.
-- [ ] Figure for §17: the three methods on both sites, one panel per site,
+- [x] Figure for §17: `fig7_baseline_comparison`, one panel per site,
       showing that none of the baselines works on both.
 
 Known issues, not fixed:
@@ -1157,7 +1159,8 @@ labels. One scoring run (`runs/baselines/score_run.log`, 24 s, no fit);
 nothing changed or re-scored afterwards. Every number below:
 `runs/baselines/baseline_results.json` / `baseline_tables.txt`, and
 `paper/tables/T5_baselines.md`. `scripts/make_paper.py` now asserts 83
-headline numbers, 16 of them from this section.
+headline numbers, 16 of them from this section, and draws
+`paper/figures/fig7_baseline_comparison`.
 
 The script reproduces our own recorded values exactly as a check on the
 plumbing (Pielach F1 0.911; Inn A 0.9856 / 0.9848, C 0.920 / 0.922,
