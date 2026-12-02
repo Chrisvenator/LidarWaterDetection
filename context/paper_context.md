@@ -216,13 +216,18 @@ Spatial cross-validation throughout: 5 folds split on y-coordinate percentiles, 
 Do not write a single citation without checking it. Run the `research` skill
 against primary sources for each of these:
 
-- **Mandlburger and co-workers**, topo-bathymetric UAV LiDAR, RIEGL VQ-840-GL, Pielach. The reference dataset's own authors. Non-negotiable citation, and the closest prior art. **[VERIFY]** exact publications, years, and what they claim about water-surface detection.
-- **RIEGL VQ-840-GL** sensor specification, and the **OWP/SVB** (Online Waveform Processing / Surface-Volume-Bottom) processing chain. **[VERIFY]** whether SVB's export behaviour is documented publicly — the paper's central mechanism (the gap/cluster features encode the export format) depends on being able to describe it precisely and fairly.
-- **Full-waveform LiDAR decomposition** — Gaussian decomposition and deconvolution literature. **[VERIFY]**
-- **Water-surface and bathymetric-bottom detection** from green-wavelength LiDAR; refraction correction. **[VERIFY]**
-- **Label-free / self-supervised point-cloud classification**, masked autoencoders for 1-D signals. **[VERIFY]**
-- **Domain shift and negative transfer** in remote sensing; site-relative normalisation. **[VERIFY]**
-- **ASPRS LAS classification** classes used by the reference (40 bathy bottom, 41 water surface, 43 submerged, 9 water). **[VERIFY]** against the LAS spec version in use.
+**Checked 2026-11-16 — full source list, status marks, venue comparison,
+positioning and baseline candidates are in `context/related_work.md`.** Cite
+from that file only, and only at the level its status mark allows. Per-anchor
+status is appended to each bullet below.
+
+- **Mandlburger and co-workers**, topo-bathymetric UAV LiDAR, RIEGL VQ-840-GL, Pielach. The reference dataset's own authors. Non-negotiable citation, and the closest prior art. **[VERIFY]** exact publications, years, and what they claim about water-surface detection. → *Verified (related_work §1). The 2025 paper and the dataset record do not describe how the reference classes were made; the 2015 paper's rule is "at or below an operator-drawn water-surface model = water". The 2020 sensor paper is confirmed as a record only.*
+- **RIEGL VQ-840-GL** sensor specification, and the **OWP/SVB** (Online Waveform Processing / Surface-Volume-Bottom) processing chain. **[VERIFY]** whether SVB's export behaviour is documented publicly — the paper's central mechanism (the gap/cluster features encode the export format) depends on being able to describe it precisely and fairly. → *Sensor and SVB verified (related_work §2, §3). **No public source documents an "SVB export format".** What is public is the instrument's two waveform recording modes (detection-triggered sample blocks vs. unconditional range-gate section); the claim must be reworded on that basis (related_work S3).*
+- **Full-waveform LiDAR decomposition** — Gaussian decomposition and deconvolution literature. **[VERIFY]** → *Partly verified (related_work §3): bathymetric decomposition papers read; five Elsevier entries (Wagner 2006, Mallet & Bretar 2009, Jutzi & Stilla 2006, Roncat 2011, Wang 2015) confirmed as records only.*
+- **Water-surface and bathymetric-bottom detection** from green-wavelength LiDAR; refraction correction. **[VERIFY]** → *Core verified (related_work §4, §5); Westfeld 2017 record only, Guenther 2000 and Philpot 2019 unverified.*
+- **Label-free / self-supervised point-cloud classification**, masked autoencoders for 1-D signals. **[VERIFY]** → *Core verified at abstract level (related_work §6). A masked autoencoder on full-waveform LiDAR already exists (Ghost-FWL / FWL-MAE, 2026).*
+- **Domain shift and negative transfer** in remote sensing; site-relative normalisation. **[VERIFY]** → *Verified at abstract level (related_work §7); nothing found on site-relative normalisation of waveform features. A river point-cloud model that does transfer to an unseen river exists (Paul et al. 2025).*
+- **ASPRS LAS classification** classes used by the reference (40 bathy bottom, 41 water surface, 43 submerged, 9 water). **[VERIFY]** against the LAS spec version in use. → *Verified (related_work §8): 9 = LAS 1.4 R16; 40/41/43 = Topo-Bathy Lidar Domain Profile, 17 July 2013. The dataset uses 43 for "water colum (outlier)", not the profile's "submerged object" — correct the wording here.*
 
 ---
 
