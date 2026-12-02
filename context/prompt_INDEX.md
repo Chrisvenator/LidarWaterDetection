@@ -17,9 +17,10 @@ self-contained.
 - **Task 3, archive: done and merged** (PR #17). 60 files, 1.5 GB, verified
   from a fresh clone. Blocked on the author: the Inn data has no known owner
   or licence. See `context/archive_deposit.md` §3.
-- **Task 2, prose: blocked** on the venue decision, which is with the
-  supervisor.
-- **Tasks 4 and 5: ready**, and independent of the venue.
+- **Task 2, prose: ready.** It no longer waits for the venue: write at full
+  length and trim later. Only the data-availability statement is pending,
+  and it carries a `[PENDING: data licence]` marker.
+- **Tasks 4 and 5: ready**, and independent of everything else.
 
 ## Precondition
 
@@ -31,7 +32,7 @@ Every prompt branches off `master`, which now holds §17 of
 | # | File | What it delivers | Needs | Can run in parallel with |
 |---|---|---|---|---|
 | 1 | `prompt_1_citations.md` | Every citation the paper leans on, read and verified; `related_work.md` updated | web access | 3, 4, 5 |
-| 2 | `prompt_2_prose.md` | Abstract, Introduction, Related work, Discussion written into `paper/draft.md` | task 1 finished; venue chosen | 3, 4, 5 |
+| 2 | `prompt_2_prose.md` | Abstract, Introduction, Related work, Discussion written into `paper/draft.md` | task 1 (done) | 3, 4, 5 |
 | 3 | `prompt_3_archive.md` | A reproducibility archive with a manifest and checksums, ready to upload for a DOI | nothing | all |
 | 4 | `prompt_4_canopy.md` | An elevation-free canopy bootstrap, or a measured decision not to | long fits (~2 h each) | all |
 | 5 | `prompt_5_transfer_figures.md` | The four supplementary transfer figures | nothing | all |
@@ -44,10 +45,8 @@ limitation.
 
 ## Two decisions only you can make
 
-- **Venue.** `context/related_work.md` recommends MDPI *Remote Sensing*
-  (CHF 2,700, no length limit, the Pielach group publishes there). Check
-  whether your institution has an agreement that changes the cost. Task 2
-  is blocked on this because length and template follow from it.
+- **Venue.** With the supervisor as of 2026-12-02. It fixes the final
+  length and template only; task 2 writes at full length regardless.
 - **Whether task 4 is worth it.** The canopy stage is the last place an
   elevation band survives. Fixing it strengthens "no elevation anywhere";
   stating it as a limitation costs one sentence.

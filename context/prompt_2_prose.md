@@ -6,9 +6,22 @@ Repository: `/home/chrisvenator/PycharmProjects/LidarWaterDetection`
 ## Precondition
 
 Task 1 (`context/prompt_1_citations.md`) must be finished and merged: it can
-change the novelty claim and the wording of §17. The venue must be chosen —
-ask the author if `context/paper_context.md` §9 still shows the venue
-checkbox open, because length and template follow from it.
+change the novelty claim and the wording of §17. **It is done** (PR #16).
+
+**The venue is not yet decided and you should not wait for it.** Write at
+full length, in Markdown, as if there were no page limit. Trimming to a 6-8
+page conference format later is a smaller job than writing from scratch, and
+every section below is needed either way. Do not start a LaTeX or template
+conversion.
+
+Two things are waiting on the supervisor, and only these:
+
+- **The data-availability statement** (§9 of the draft). Whether the two
+  surveys may be published is unresolved; see `context/archive_deposit.md`
+  §3. Write the section with an explicit `[PENDING: data licence]` marker
+  and both candidate sentences (deposited with a DOI / available from the
+  data owner on request). Do not guess an owner or a licence.
+- **The final length and template.** Leave them alone.
 
 ## Why
 
