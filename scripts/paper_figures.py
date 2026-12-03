@@ -33,6 +33,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "src" / "diagnostics")]
 
 import diagnose_bootstrap as db                                         # noqa: E402
 import evaluate_inn_testset as ts                                       # noqa: E402
+import measure_transfer as mt                                           # noqa: E402
 
 WATER, LAND, ABSTAINED, UNLABELLED = 1, 0, 2, -1
 
@@ -547,3 +548,360 @@ def method_schematic(out_dir: Path) -> None:
             "come from the site profile. Dashed: the canopy stage still uses elevation bands.",
             ha="center", va="center", fontsize=6.8, color=SECONDARY)
     save(fig, out_dir, "fig6_method_schematic", extra=("svg",))
+
+
+# --------------------------------------------------------------------------
+# Supplementary figures S1-S4: the cross-site transfer study (section 12)
+# --------------------------------------------------------------------------
+
+SITE_LABEL = {mt.PIELACH: "Pielach", mt.INN: "Inn"}
+SITE_COLOUR = {mt.PIELACH: AQUA, mt.INN: RED}
+SITE_MARKER = {mt.PIELACH: "o", mt.INN: "s"}
+SITES = (mt.PIELACH, mt.INN)
+CHANCE_AUC = 0.5
+AUC_CMAP = LinearSegmentedColormap.from_list("auc", [MIDPOINT, BLUE])
+SCALARS = "waveform11"
+EXPORT_MARK = " †"                # the four features section 12 pulled out as export artefacts
+WITHIN = "q1_within_site"
+ACROSS = "q2_waveform_transfer"
+SHIFTS = "q5_feature_shifts"
+REFLECTANCE, REFLECTANCE_RANK = "reflectance_dB", "reflectance_dB (site-rank)"
+
+
+def transfer_row(report: dict, where: str, **keys) -> dict:
+    """One row of the saved transfer report, honest labels only."""
+    return mt.pick(report[where], labels=mt.HONEST, **keys)
+
+
+def other_site(site: str) -> str:
+    return mt.INN if site == mt.PIELACH else mt.PIELACH
+
+
+def cell_auc(report: dict, train: str, test: str, features: str = SCALARS,
+             encoding: str = mt.RAW) -> dict:
+    where = WITHIN if train == test else ACROSS
+    return transfer_row(report, where, train=train, test=test, features=features,
+                        encoding=encoding)
+
+
+TEXT_FLIP_AUC = 0.80              # above this the cell fill is dark enough for reversed text
+TRANSFER_VARIANTS = (("11 scalars, raw", SCALARS, mt.RAW),
+                     ("11 scalars, site-rank", SCALARS, mt.RANK),
+                     ("7 scalars, raw", "waveform7", mt.RAW),
+                     ("7 scalars, site-rank", "waveform7", mt.RANK),
+                     ("200-bin grid, raw", mt.GRID, mt.RAW))
+
+
+def matrix_cell_text(ax: plt.Axes, column: int, row: int, scored: dict) -> None:
+    light = scored["auc"] > TEXT_FLIP_AUC
+    ax.text(column, row - 0.12, f"{scored['auc']:.3f}", ha="center", va="center",
+            fontsize=13, fontweight="bold", color=SURFACE if light else INK)
+    ax.text(column, row + 0.12, f"[{scored['auc_ci95'][0]:.3f}, {scored['auc_ci95'][1]:.3f}]",
+            ha="center", va="center", fontsize=7, color=SURFACE if light else SECONDARY)
+    ax.text(column, row + 0.26, f"n = {scored['n']:,}", ha="center", va="center",
+            fontsize=6.5, color=SURFACE if light else MUTED)
+
+
+def auc_matrix(ax: plt.Axes, report: dict) -> None:
+    """Trained site by tested site, waveform scalars, honest labels."""
+    scored = [[cell_auc(report, train, test) for test in SITES] for train in SITES]
+    ax.imshow(np.array([[cell["auc"] for cell in row] for row in scored]),
+              cmap=AUC_CMAP, vmin=CHANCE_AUC, vmax=1.0)
+    for i, row in enumerate(scored):
+        for j, cell in enumerate(row):
+            matrix_cell_text(ax, j, i, cell)
+        ax.add_patch(Rectangle((i - 0.5, i - 0.5), 1, 1, fill=False, edgecolor=INK,
+                               linewidth=1.6))
+    ax.set_title("A  trained site × tested site")
+    ax.set_xticks(range(len(SITES)), [SITE_LABEL[s] for s in SITES])
+    ax.set_yticks(range(len(SITES)), [SITE_LABEL[s] for s in SITES])
+    ax.set_xlabel("tested on")
+    ax.set_ylabel("trained on")
+    ax.tick_params(length=0)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+
+
+def ladder_rows(report: dict, train: str) -> list[tuple[str, str, dict | None]]:
+    """A header row per direction, then its within-site ceiling and every
+    feature set and encoding tried across it."""
+    test = other_site(train)
+    rows = [(train, f"{SITE_LABEL[train]} → {SITE_LABEL[test]}", None),
+            (train, f"within {SITE_LABEL[test]}", cell_auc(report, test, test))]
+    return rows + [(train, label, cell_auc(report, train, test, features, encoding))
+                   for label, features, encoding in TRANSFER_VARIANTS]
+
+
+def ladder_row(ax: plt.Axes, y: int, train: str, label: str, scored: dict) -> None:
+    low, high = scored["auc_ci95"]
+    within = label.startswith("within")
+    ax.plot([low, high], [y, y], color=SITE_COLOUR[train], linewidth=1.4,
+            solid_capstyle="round")
+    ax.plot(scored["auc"], y, marker=SITE_MARKER[train], markersize=5, color=SITE_COLOUR[train],
+            markerfacecolor=SURFACE if within else SITE_COLOUR[train])
+    ax.annotate(f"{scored['auc']:.3f}", (high, y), xytext=(5, 0),
+                textcoords="offset points", ha="left", va="center", color=SECONDARY,
+                fontsize=6.5)
+
+
+def transfer_ladder(ax: plt.Axes, report: dict) -> None:
+    """Every feature set and encoding, both directions, against chance."""
+    rows = [row for train in SITES for row in ladder_rows(report, train)]
+    for y, (train, label, scored) in enumerate(rows):
+        if scored is not None:
+            ladder_row(ax, y, train, label, scored)
+    ax.axvline(CHANCE_AUC, color=INK, linewidth=0.8, linestyle=":")
+    ax.annotate("chance", (CHANCE_AUC, -0.75), xytext=(2, 0), textcoords="offset points",
+                fontsize=6.5, color=SECONDARY, va="center")
+    ax.set_title("B  feature set and encoding")
+    ax.set_xlabel("AUC, honest labels, 95% block interval")
+    ax.set_xlim(0.40, 1.10)
+    ax.set_xticks(np.arange(0.4, 1.01, 0.1))
+    ax.set_ylim(len(rows) - 0.5, -1.0)
+    ax.set_yticks(range(len(rows)), [label for _, label, _ in rows])
+    for tick, (_, _, scored) in zip(ax.get_yticklabels(), rows):
+        tick.set_fontweight("bold" if scored is None else "normal")
+        tick.set_color(INK if scored is None else SECONDARY)
+    ax.tick_params(axis="y", length=0)
+    ax.grid(axis="x", color=GRIDLINE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.spines["left"].set_visible(False)
+
+
+def transfer_matrix(report: dict, out_dir: Path) -> None:
+    """Figure S1: the transfer finding itself, as a matrix and as a ladder."""
+    use_style()
+    fig = plt.figure(figsize=(PAGE_WIDTH_IN, 3.3))
+    grid = fig.add_gridspec(1, 2, width_ratios=(1.0, 1.45), left=0.085, right=0.985,
+                            top=0.90, bottom=0.21, wspace=0.52)
+    auc_matrix(fig.add_subplot(grid[0, 0]), report)
+    transfer_ladder(fig.add_subplot(grid[0, 1]), report)
+    fig.text(0.085, 0.035, "Open marker: the tested site's own within-site AUC, the ceiling each "
+             "direction is measured against.\nFive-fold cross-validation over 10 m blocks within "
+             "a site; whole-cloud fit, whole-reference test across sites.",
+             fontsize=6.8, color=SECONDARY, linespacing=1.4)
+    save(fig, out_dir, "figS1_transfer_matrix")
+
+
+# --------------------------------------------------------------------------
+# Figure S2: the same feature points the other way on the other site
+# --------------------------------------------------------------------------
+
+def shift_rows(report: dict, feature: str) -> dict[str, dict]:
+    return {site: transfer_row(report, SHIFTS, site=site, feature=feature) for site in SITES}
+
+
+def ordered_features(report: dict) -> list[str]:
+    """Waveform scalars, most positive Pielach shift first."""
+    features = mt.FEATURE_SETS[SCALARS]
+    return sorted(features, key=lambda f: -shift_rows(report, f)[mt.PIELACH]["shift_sd"])
+
+
+def feature_tick(feature: str) -> str:
+    return feature + (EXPORT_MARK if feature in mt.EXPORT_FORMAT_FEATURES else "")
+
+
+def dumbbell(ax: plt.Axes, y: int, sites: dict[str, dict]) -> None:
+    values = [sites[site]["shift_sd"] for site in SITES]
+    ax.plot(values, [y, y], color=MUTED, linewidth=0.9, zorder=1, solid_capstyle="round")
+    for site in SITES:
+        row = sites[site]
+        ax.plot(row["shift_sd_ci95"], [y, y], color=SITE_COLOUR[site], linewidth=1.2,
+                alpha=0.5, zorder=2, solid_capstyle="round")
+        ax.plot(row["shift_sd"], y, marker=SITE_MARKER[site], markersize=5, zorder=3,
+                color=SITE_COLOUR[site])
+
+
+def shift_note(report: dict) -> str:
+    agreement = mt.pick(report["q5_shift_agreement"], labels=mt.HONEST)
+    export = {site: [shift_rows(report, f)[site]["shift_sd"]
+                     for f in mt.EXPORT_FORMAT_FEATURES] for site in SITES}
+    moves = " against ".join("/".join(f"{v:+.2f}" for v in export[site]) + f" on {SITE_LABEL[site]}"
+                             for site in SITES)
+    return (f"Water minus land, in whole-cloud standard deviations; bars are 95% block "
+            f"intervals, the grey rule joins the two surveys.\nThe shifts agree in sign on "
+            f"{agreement['features_same_sign'].replace('/', ' of ')} features; their "
+            f"Spearman correlation is {agreement['spearman_of_shifts']:.2f}.\n"
+            f"† the four features section 12 tested as export artefacts: {moves}.\n"
+            f"They do die or reverse, but re-exporting both surveys through one echo-window "
+            f"function does not restore transfer.")
+
+
+def feature_shift_slopes(report: dict, out_dir: Path) -> None:
+    """Figure S2: per-feature water-land shift, both sites on one axis."""
+    use_style()
+    features = ordered_features(report)
+    fig, ax = plt.subplots(figsize=(PAGE_WIDTH_IN, 3.8))
+    fig.subplots_adjust(left=0.295, right=0.985, top=0.93, bottom=0.265)
+    for y, feature in enumerate(features):
+        dumbbell(ax, y, shift_rows(report, feature))
+    ax.axvline(0.0, color=INK, linewidth=0.8)
+    ax.set_title("Per-feature water−land shift, both surveys")
+    ax.set_xlabel("shift (whole-cloud standard deviations)")
+    ax.set_ylim(len(features) - 0.5, -0.5)
+    ax.set_yticks(range(len(features)), [feature_tick(f) for f in features])
+    ax.grid(axis="x", color=GRIDLINE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.legend(handles=[swatch(SITE_COLOUR[s], SITE_LABEL[s], SITE_MARKER[s]) for s in SITES],
+              loc="lower right")
+    fig.text(0.015, 0.02, shift_note(report), fontsize=6.8, color=SECONDARY, linespacing=1.45)
+    save(fig, out_dir, "figS2_feature_shifts")
+
+
+# --------------------------------------------------------------------------
+# Figure S3: neither the dB scale nor the rank transfers
+# --------------------------------------------------------------------------
+
+@dataclasses.dataclass
+class TransferSite:
+    """One survey's cached transfer features, with the honest labels on them."""
+    name: str
+    reflectance: np.ndarray       # whole cloud, dB
+    rank: np.ndarray              # whole-cloud percentile rank of the same column
+    idx: np.ndarray               # cloud row of each labelled point
+    is_water: np.ndarray
+    grids: np.ndarray             # (labelled points, 200) max-normalised waveform grid
+
+    def mask(self, cls: int) -> np.ndarray:
+        return self.is_water if cls == WATER else ~self.is_water
+
+    def labelled(self, values: np.ndarray, cls: int) -> np.ndarray:
+        return values[self.idx][self.mask(cls)]
+
+
+RANK_STEPS = 501                  # quantile grid of the dB-against-rank curve
+CLASSES = (WATER, LAND)
+SITE_DASH = {mt.PIELACH: "-", mt.INN: (0, (4, 2))}
+
+
+def rank_curve(ax: plt.Axes, sites: dict[str, TransferSite], report: dict) -> None:
+    """Reflectance in dB against its own within-site percentile rank."""
+    ranks = np.linspace(0.0, 100.0, RANK_STEPS)
+    for site in SITES:
+        values = np.percentile(sites[site].reflectance, ranks)
+        ax.plot(ranks / 100.0, values, color=SITE_COLOUR[site], linewidth=1.4,
+                label=SITE_LABEL[site])
+        for cls in CLASSES:
+            mean_rank = transfer_row(report, SHIFTS, site=site,
+                                     feature=REFLECTANCE_RANK)[f"mean_{CLASS_NAME[cls]}"]
+            ax.plot(mean_rank, np.percentile(sites[site].reflectance, mean_rank * 100.0),
+                    marker=SITE_MARKER[site], markersize=5.5, color=CLASS_COLOUR[cls],
+                    markeredgecolor=SITE_COLOUR[site], markeredgewidth=0.9, zorder=3)
+    ax.set_title("A  the dB scale does not transfer")
+    ax.set_xlabel("within-site percentile rank of reflectance")
+    ax.set_ylabel("reflectance (dB)")
+    ax.set_xlim(0.0, 1.0)
+    ax.grid(color=GRIDLINE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.legend(handles=[swatch(SITE_COLOUR[s], SITE_LABEL[s], SITE_MARKER[s]) for s in SITES]
+                      + [swatch(CLASS_COLOUR[c], f"mean rank, {CLASS_NAME[c]}")
+                         for c in CLASSES], loc="upper left", fontsize=6.8)
+
+
+def rank_distribution(ax: plt.Axes, sites: dict[str, TransferSite]) -> None:
+    """Where each class actually sits in rank space, per site."""
+    for site in SITES:
+        for cls in CLASSES:
+            values = np.sort(sites[site].labelled(sites[site].rank, cls))
+            share = np.linspace(0.0, 1.0, len(values))
+            ax.plot(values, share, color=CLASS_COLOUR[cls], linewidth=1.3,
+                    linestyle=SITE_DASH[site])
+    ax.set_title("B  so the rank does not either")
+    ax.set_xlabel("within-site percentile rank of reflectance")
+    ax.set_ylabel("share of the class at or below")
+    ax.set_xlim(0.0, 1.0)
+    ax.set_ylim(0.0, 1.0)
+    ax.grid(color=GRIDLINE, linewidth=0.6)
+    ax.set_axisbelow(True)
+    handles = [Line2D([], [], color=CLASS_COLOUR[c], linewidth=1.3, label=CLASS_NAME[c])
+               for c in CLASSES]
+    handles += [Line2D([], [], color=MUTED, linewidth=1.3, linestyle=SITE_DASH[s],
+                       label=SITE_LABEL[s]) for s in SITES]
+    ax.legend(handles=handles, loc="upper left", fontsize=6.8)
+
+
+def reflectance_note(report: dict) -> str:
+    transfer = transfer_row(report, "q3_reflectance_transfer", train=mt.PIELACH, test=mt.INN,
+                            features="reflectance", encoding=mt.RANK)
+    own = {site: transfer_row(report, SHIFTS, site=site, feature=REFLECTANCE)["auc"]
+           for site in SITES}
+    low, high = transfer["auc_ci95"]
+    return (f"As a water score, reflectance has AUC {own[mt.PIELACH]:.3f} on Pielach and "
+            f"{own[mt.INN]:.3f} on Inn: water is the darker class on both, but on Inn only "
+            f"just.\nA rank model fitted on Pielach scores AUC {transfer['auc']:.3f} "
+            f"[{low:.3f}, {high:.3f}] on Inn's hand-drawn regions.\nThe 0.970 it scores on "
+            f"the 65 picked points is an artefact of their bright land sample (section 12) "
+            f"and is not plotted here.")
+
+
+def reflectance_transfer(report: dict, sites: dict[str, TransferSite], out_dir: Path) -> None:
+    """Figure S3: absolute dB and within-site rank, both surveys overlaid."""
+    use_style()
+    fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH_IN, 3.1))
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.90, bottom=0.285, wspace=0.26)
+    rank_curve(axes[0], sites, report)
+    rank_distribution(axes[1], sites)
+    fig.text(0.015, 0.025, reflectance_note(report), fontsize=6.8, color=SECONDARY,
+             linespacing=1.4)
+    save(fig, out_dir, "figS3_reflectance_transfer")
+
+
+# --------------------------------------------------------------------------
+# Figure S4: what the two recordings actually look like
+# --------------------------------------------------------------------------
+
+BAND_PERCENTILES = (25.0, 75.0)
+PEAKEDNESS = "max_amp_norm_by_energy"
+
+
+def archetype(grids: np.ndarray, mask: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Mean and interquartile band of one class's normalised waveform grids."""
+    part = grids[mask]
+    low, high = np.percentile(part, BAND_PERCENTILES, axis=0)
+    return part.mean(axis=0), low, high
+
+
+def archetype_axis(ax: plt.Axes, site: TransferSite, cls: int, report: dict) -> None:
+    mask = site.mask(cls)
+    mean, low, high = archetype(site.grids, mask)
+    bins = np.arange(len(mean))
+    ax.fill_between(bins, low, high, color=CLASS_COLOUR[cls], alpha=0.18, linewidth=0)
+    ax.plot(bins, mean, color=CLASS_COLOUR[cls], linewidth=1.2)
+    shift = transfer_row(report, SHIFTS, site=site.name, feature=PEAKEDNESS)
+    ax.annotate(f"n = {int(mask.sum()):,}\n{PEAKEDNESS} "
+                f"{shift[f'mean_{CLASS_NAME[cls]}']:.3f}", (0.97, 0.93),
+                xycoords="axes fraction", ha="right", va="top", fontsize=6.5, color=MUTED,
+                linespacing=1.5)
+    ax.set_title(f"{SITE_LABEL[site.name]} — {CLASS_NAME[cls]}")
+    ax.set_xlim(0, len(mean))
+    ax.set_ylim(0.0, 1.0)
+    ax.grid(color=GRIDLINE, linewidth=0.6)
+    ax.set_axisbelow(True)
+
+
+def archetype_note(report: dict) -> str:
+    widths = report["meta"]["harmonisation"]["echo_fwhm_samples"]
+    return ("Mean per-sample max-normalised waveform grid over the honest labels, with the "
+            "interquartile band. One grid bin is one record\nsample; bin 0 is the first stored "
+            "sample on Pielach and the first return on Inn. Median per-record echo width at "
+            f"half maximum:\n{widths[mt.PIELACH]:.0f} samples on Pielach, {widths[mt.INN]:.0f} "
+            "on Inn. On Pielach it is land, not water, that gives the more sharply peaked "
+            "record.")
+
+
+def waveform_archetypes(report: dict, sites: dict[str, TransferSite], out_dir: Path) -> None:
+    """Figure S4: water and land archetypes, both surveys, one axis each."""
+    use_style()
+    fig, axes = plt.subplots(2, 2, figsize=(PAGE_WIDTH_IN, 3.7), sharex=True, sharey=True)
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.92, bottom=0.265, hspace=0.33,
+                        wspace=0.09)
+    for row, cls in enumerate(CLASSES):
+        for column, site in enumerate(SITES):
+            archetype_axis(axes[row, column], sites[site], cls, report)
+    for ax in axes[1]:
+        ax.set_xlabel("grid bin (record samples after the origin)")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("normalised amplitude")
+    fig.text(0.015, 0.025, archetype_note(report), fontsize=6.8, color=SECONDARY,
+             linespacing=1.4)
+    save(fig, out_dir, "figS4_waveform_archetypes")
