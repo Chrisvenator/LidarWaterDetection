@@ -33,6 +33,7 @@ from typing import Callable
 
 import numpy as np
 import pandas as pd
+from scipy.stats import rankdata
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "src" / "diagnostics"), str(ROOT / "scripts")]
@@ -52,6 +53,7 @@ TABLE_DIR = PAPER_DIR / "tables"
 FIGURE_DIR = PAPER_DIR / "figures"
 ABLATION_DIR = ROOT / "runs" / "ablation"
 TRANSFER_RESULTS = ROOT / "runs" / "transfer" / "transfer_results.json"
+TRANSFER_VARIANT = "native"       # the export each section 12 headline was measured on
 NOT_REPRODUCIBLE = "[NOT REPRODUCIBLE WITHOUT FIT]"
 
 SEED_42, SEED_43 = ts.FIT_NAMES
@@ -106,8 +108,15 @@ def required_inputs() -> dict[str, list[Path]]:
         "section 17 (baselines)": [bl.WSM_TIF, bl.PIELACH_GRIDS, bl.PIELACH_FEATURES,
                                    bl.INN_CACHE / "features.parquet",
                                    bl.INN_CACHE / "waveform_grids_norm.npy"],
-        "section 12 (transfer study)": [TRANSFER_RESULTS],
+        "section 12 (transfer study)": [TRANSFER_RESULTS] + [
+            transfer_cache(site, suffix) for site in figs.SITES
+            for suffix in (".parquet", "_grids.npy")],
     }
+
+
+def transfer_cache(site: str, suffix: str) -> Path:
+    """The feature table and waveform grids ``measure_transfer`` scored."""
+    return mt.CACHE_DIR / f"{site}_{TRANSFER_VARIANT}{suffix}"
 
 
 def require_inputs() -> None:
@@ -561,6 +570,8 @@ def transfer_headlines() -> list[Headline]:
                     away(mt.PIELACH, grid, "raw"))
     from_inn = (away(mt.INN, waveform, "raw"), away(mt.INN, waveform, "site-rank"),
                 away(mt.INN, grid, "raw"))
+    dropped = (away(mt.PIELACH, "waveform7", "raw"), away(mt.PIELACH, "waveform7", "site-rank"),
+               away(mt.INN, "waveform7", "raw"), away(mt.INN, "waveform7", "site-rank"))
     return [
         Headline(s12, "within-site waveform AUC, Pielach", (0.890, 0.806, 0.946), 3,
                  auc(within, train=mt.PIELACH, test=mt.PIELACH, features=waveform,
@@ -583,12 +594,62 @@ def transfer_headlines() -> list[Headline]:
         Headline(s12, "echo width at half maximum (samples), Inn / Pielach", (69, 3), 0,
                  lambda r: tuple(r.transfer["meta"]["harmonisation"]["echo_fwhm_samples"][site]
                                  for site in (mt.INN, mt.PIELACH))),
+        Headline(s12, "Pielach->Inn AUC with interval, 11 scalars raw",
+                 (0.567, 0.551, 0.580), 3, auc(across, **away(mt.PIELACH, waveform, "raw"))),
+        Headline(s12, "Inn->Pielach AUC with interval, 11 scalars raw",
+                 (0.702, 0.602, 0.773), 3, auc(across, **away(mt.INN, waveform, "raw"))),
+        Headline(s12, "7-scalar AUC, P->I raw / rank, I->P raw / rank",
+                 (0.454, 0.442, 0.711, 0.627), 3, values(across, dropped)),
+    ]
+
+
+def shift_headlines() -> list[Headline]:
+    """Section 12 again: the per-feature shifts figures S2-S4 print."""
+    s12, shifts = "12", "q5_feature_shifts"
+
+    def shift(feature, key="shift_sd"):
+        return lambda r: tuple(mt.pick(r.transfer[shifts], labels=mt.HONEST, site=site,
+                                       feature=feature)[key] for site in figs.SITES)
+
+    def both_classes(feature):
+        return lambda r: tuple(mt.pick(r.transfer[shifts], labels=mt.HONEST, site=site,
+                                       feature=feature)[key]
+                               for site in figs.SITES for key in ("mean_water", "mean_land"))
+
+    def agreement(key):
+        return lambda r: mt.pick(r.transfer["q5_shift_agreement"], labels=mt.HONEST)[key]
+
+    def reference(key):
+        return lambda r: tuple(r.transfer["meta"]["label_sets"][site][mt.HONEST][key]
+                               for site in figs.SITES)
+
+    export = mt.EXPORT_FORMAT_FEATURES
+    return [
+        Headline(s12, "waveform shifts agreeing in sign", "5/11", 0,
+                 agreement("features_same_sign")),
+        Headline(s12, "Spearman correlation of the two shift columns", (0.16,), 2,
+                 agreement("spearman_of_shifts")),
+        Headline(s12, f"{export[0]} shift, Pielach / Inn", (-0.80, 0.05), 2, shift(export[0])),
+        Headline(s12, f"{export[1]} shift, Pielach / Inn", (-0.60, 0.17), 2, shift(export[1])),
+        Headline(s12, f"{export[2]} shift, Pielach / Inn", (-0.30, 0.07), 2, shift(export[2])),
+        Headline(s12, f"{export[3]} shift, Pielach / Inn", (-0.30, 0.07), 2, shift(export[3])),
+        Headline(s12, "reflectance AUC as a water score, Pielach / Inn", (0.149, 0.457), 3,
+                 shift(figs.REFLECTANCE, "auc")),
+        Headline(s12, "mean reflectance rank, Pielach water / land, Inn water / land",
+                 (0.404, 0.806, 0.479, 0.532), 3, both_classes(figs.REFLECTANCE_RANK)),
+        Headline(s12, "mean max_amp_norm_by_energy, Pielach water / land, Inn water / land",
+                 (0.181, 0.230, 0.018, 0.017), 3, both_classes(figs.PEAKEDNESS)),
+        Headline(s12, "honest reference points, Pielach / Inn", (26645, 180394), 0,
+                 reference("n")),
+        Headline(s12, "honest reference water points, Pielach / Inn", (17837, 136502), 0,
+                 reference("n_water")),
     ]
 
 
 def headlines() -> list[Headline]:
     return (test_headlines() + unified_headlines() + ablation_headlines()
-            + profile_headlines() + baseline_headlines() + transfer_headlines())
+            + profile_headlines() + baseline_headlines() + transfer_headlines()
+            + shift_headlines())
 
 
 def matches(recorded, regenerated, digits: int) -> bool:
@@ -932,6 +993,28 @@ def pielach_view() -> tuple[figs.SiteView, np.ndarray]:
     return view, corners + (xyz[reference.idx[0], :2] - reference.xy[0])
 
 
+def transfer_site(site: str, report: dict) -> figs.TransferSite:
+    """Cached transfer features and honest labels for one survey.
+
+    The join is checked against the label counts the saved report was scored
+    on, so a figure cannot silently plot a different reference than §12 read.
+    """
+    table = pd.read_parquet(transfer_cache(site, ".parquet"))
+    xyz = table[["x", "y", "z"]].to_numpy()
+    reference = (mt.pielach_reference(xyz) if site == mt.PIELACH
+                 else mt.inn_references(xyz)[mt.HONEST])
+    recorded = report["meta"]["label_sets"][site][mt.HONEST]
+    found = (len(reference.idx), int(reference.is_water.sum()))
+    if found != (recorded["n"], recorded["n_water"]):
+        raise SystemExit(f"{site} honest labels are {found}, the transfer report scored "
+                         f"{(recorded['n'], recorded['n_water'])}")
+    reflectance = table[mt.REFLECTANCE_FEATURE].to_numpy(dtype=float)
+    grids = np.load(transfer_cache(site, "_grids.npy"), mmap_mode="r")
+    return figs.TransferSite(site, reflectance, rankdata(reflectance) / len(reflectance),
+                             reference.idx, reference.is_water,
+                             np.asarray(grids[reference.idx]))
+
+
 def write_figures(r: Results) -> None:
     FIGURE_DIR.mkdir(parents=True, exist_ok=True)
     inn, strata = inn_view()
@@ -944,6 +1027,16 @@ def write_figures(r: Results) -> None:
     figs.pielach_result_map(pielach, FIGURE_DIR)
     figs.method_schematic(FIGURE_DIR)
     figs.baseline_comparison(r.baselines, FIGURE_DIR)
+    write_transfer_figures(r.transfer)
+
+
+def write_transfer_figures(report: dict) -> None:
+    """Supplementary figures S1-S4, the section 12 transfer study."""
+    figs.transfer_matrix(report, FIGURE_DIR)
+    figs.feature_shift_slopes(report, FIGURE_DIR)
+    sites = {site: transfer_site(site, report) for site in figs.SITES}
+    figs.reflectance_transfer(report, sites, FIGURE_DIR)
+    figs.waveform_archetypes(report, sites, FIGURE_DIR)
 
 
 def pielach_features() -> pd.DataFrame:

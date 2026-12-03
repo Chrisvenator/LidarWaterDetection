@@ -99,5 +99,19 @@
 | 12 | Inn->Pielach gap to within-site AUC | 0.188, 0.116, 0.266 | 0.188, 0.116, 0.266 |
 | 12 | Pielach->Inn reflectance rank AUC | 0.601, 0.486, 0.740 | 0.601, 0.486, 0.740 |
 | 12 | echo width at half maximum (samples), Inn / Pielach | 69, 3 | 69, 3 |
+| 12 | Pielach->Inn AUC with interval, 11 scalars raw | 0.567, 0.551, 0.580 | 0.567, 0.551, 0.580 |
+| 12 | Inn->Pielach AUC with interval, 11 scalars raw | 0.702, 0.602, 0.773 | 0.702, 0.602, 0.773 |
+| 12 | 7-scalar AUC, P->I raw / rank, I->P raw / rank | 0.454, 0.442, 0.711, 0.627 | 0.454, 0.442, 0.711, 0.627 |
+| 12 | waveform shifts agreeing in sign | 5/11 | 5/11 |
+| 12 | Spearman correlation of the two shift columns | 0.16 | 0.16 |
+| 12 | max_amp_norm_by_energy shift, Pielach / Inn | -0.80, 0.05 | -0.80, 0.05 |
+| 12 | gap_ratio shift, Pielach / Inn | -0.60, 0.17 | -0.60, 0.17 |
+| 12 | n_gaps shift, Pielach / Inn | -0.30, 0.07 | -0.30, 0.07 |
+| 12 | n_clusters shift, Pielach / Inn | -0.30, 0.07 | -0.30, 0.07 |
+| 12 | reflectance AUC as a water score, Pielach / Inn | 0.149, 0.457 | 0.149, 0.457 |
+| 12 | mean reflectance rank, Pielach water / land, Inn water / land | 0.404, 0.806, 0.479, 0.532 | 0.404, 0.806, 0.479, 0.532 |
+| 12 | mean max_amp_norm_by_energy, Pielach water / land, Inn water / land | 0.181, 0.230, 0.018, 0.017 | 0.181, 0.230, 0.018, 0.017 |
+| 12 | honest reference points, Pielach / Inn | 26645, 180394 | 26645, 180394 |
+| 12 | honest reference water points, Pielach / Inn | 17837, 136502 | 17837, 136502 |
 
 - `source` is the section of context/paper_context.md (or CLAUDE.md) holding the recorded value. `python scripts/make_paper.py` fails if any row differs.
