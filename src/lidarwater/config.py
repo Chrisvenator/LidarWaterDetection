@@ -118,6 +118,10 @@ BOOTSTRAP_SURFACE = "surface"
 BOOTSTRAP_SHEET = "sheet"
 BOOTSTRAP_METHODS = frozenset({BOOTSTRAP_ZONES, BOOTSTRAP_SURFACE, BOOTSTRAP_SHEET})
 
+CANOPY_BOOTSTRAP_ZONES = "zones"
+CANOPY_BOOTSTRAP_STRUCTURE = "structure"
+CANOPY_BOOTSTRAPS = frozenset({CANOPY_BOOTSTRAP_ZONES, CANOPY_BOOTSTRAP_STRUCTURE})
+
 
 @dataclasses.dataclass(frozen=True)
 class BootstrapConfig:
@@ -349,8 +353,24 @@ class BoundaryConfig:
 
 @dataclasses.dataclass(frozen=True)
 class CanopyConfig:
-    """Canopy classifier: z-band bootstrap + open-sky-low pseudo-negative rule."""
+    """Canopy classifier: bootstrap labels + open-sky-low pseudo-negative rule.
 
+    ``bootstrap="zones"`` (default) labels by two absolute elevations measured
+    on the Pielach valley: above ``z_canopy_min`` canopy, at or below
+    ``z_clear_max`` not.
+
+    ``bootstrap="structure"`` uses no absolute elevation. It labels by height
+    above the water-aware ground reference (max of DTM and local water
+    surface): more than ``probe_height_m`` above it is canopy, the same
+    height that decides whether the site has canopy at all; more than
+    ``surface_tol_m`` below it (riverbed, submerged returns) is not. The
+    water-surface and open-sky-low pseudo-negatives apply unchanged, and no
+    new threshold is introduced. Where the two disagree on Pielach it is
+    returns about a metre above ground under a crown, which the z-bands call
+    canopy by elevation alone (``context/paper_context.md`` §19).
+    """
+
+    bootstrap: str = CANOPY_BOOTSTRAP_ZONES
     z_canopy_min: float = 263.283   # above this = 100% canopy (training label)
     z_clear_max: float = 260.1      # below this = 0% canopy (training label)
     surface_tol_m: float = 0.15     # |z - water surface| below this -> pseudo-negative
@@ -370,6 +390,12 @@ class CanopyConfig:
     # as canopy-free and the stage short-circuits to all-zero probabilities.
     probe_height_m: float = 3.0
     min_canopy_frac: float = 0.002
+
+    def __post_init__(self) -> None:
+        if self.bootstrap not in CANOPY_BOOTSTRAPS:
+            raise ValueError(
+                f"canopy bootstrap must be one of {sorted(CANOPY_BOOTSTRAPS)}, "
+                f"got {self.bootstrap!r}")
 
 
 @dataclasses.dataclass(frozen=True)

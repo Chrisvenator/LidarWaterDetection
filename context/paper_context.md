@@ -1358,3 +1358,153 @@ opened** (closed access, no repository copy).
   of designs read as abstracts only".
 
 **§9 citation box: still unticked**, for C4's body alone.
+
+---
+
+## 19. Elevation-free canopy bootstrap (2026-12-03)
+
+Branch `canopy-elevation-free`. Source for every number:
+`python src/diagnostics/diagnose_canopy_bootstrap.py` (Pielach, with the
+height sweep) and `--inn` (adds Inn, replayed from the two test-set fits) →
+`runs/canopy_elevation_free/diagnosis{,_with_inn}.json` and
+`canopy_bootstrap_cross_section.{pdf,png}`. **No test set was opened**: Pielach
+is compared with the shipped canopy model's own calls
+(`pointclouds/labeled_pointcloud_canopy.csv`), Inn with the z-band refit on
+each test-set fit's replayed geometry. No default changed; `pytest -m golden`
+6/6, `python scripts/make_paper.py` 88/88.
+
+### Diagnosis: what the z-bands buy (Pielach)
+
+- *Every positive label.* All 125,990 canopy labels come from
+  `z > 263.283` (the band holds 126,482 points; 492 are dropped as
+  open-sky-low). Without the bands there are **0 positives** and `fit()`
+  short-circuits to "no canopy": 142,513 points go back to land (138,316) or
+  uncertain (4,197).
+- *Under half the negatives.* `z ≤ 260.1` gives 32,769 of 71,376 negatives
+  (45.9%); the water-surface (13,950) and open-sky-low (24,657)
+  pseudo-negatives are already elevation-free.
+- *Purity is circular.* The shipped model calls 99.61% of the canopy band
+  canopy and 0% of the clear band, but it was trained on exactly those
+  labels; the refit reproduces it bit-for-bit (agreement 1.000, identical
+  final labels). Its calls are a consistency reference, not truth. There
+  is no canopy ground truth for either site.
+- *What the canopy band contains.* 12.4% of it stands ≤ 3 m above the
+  water-aware reference (p1 / p5 / p10 = 0.55 / 1.94 / 2.71 m). Those
+  points are canopy only because they are high in the valley. The clear
+  band is genuinely below the reference (p50 / p90 / p99 = −0.73 / −0.24 /
+  −0.10 m).
+
+Candidate seed rules, purity against the shipped calls / share of the
+canopy band covered: height > 1.2 m 0.997 / 0.978; > 1.5 m 1.000 / 0.969;
+> 2 m 1.000 / 0.947; **> 3 m 1.000 / 0.876**; > 4 m 1.000 / 0.777. Adding
+"multi-echo pulse" (the prompt's suggestion) keeps purity at 1.000 but
+halves coverage (> 3 m: 0.427), so it was dropped: most crown returns on
+Pielach are single echoes (median `n_echoes` 1 among canopy calls).
+Negative "height < −0.15 m": purity 0.9976, covers 97.2% of the clear band.
+
+### Design: `CanopyConfig(bootstrap="structure")`
+
+Replaces only the two bands; everything else in `_make_labels` is unchanged.
+
+- canopy: `height_above_ref > probe_height_m` (3.0 m);
+- not canopy: `height_above_ref < -surface_tol_m` (−0.15 m), i.e. beneath
+  the water-aware reference: riverbed and water column;
+- then the existing water-surface and open-sky-low pseudo-negatives.
+
+`height_above_ref` is z minus max(DTM, local water surface): relative, so a
+site shift of +120.5 m leaves the labels unchanged (unit test). **No new
+threshold:** both cut-offs are existing fields, and 3 m is the height that
+already decides whether a site has canopy at all. The cut-off was fixed on
+that argument *before* the sweep below; choosing it to match the shipped
+calls would have tuned the replacement to copy what it replaces. Default
+stays `"zones"`; `derive_site_config` is **not** changed to select it.
+
+### Agreement without the test sets
+
+Pielach (n = 234,024):
+
+| | z-band (shipped) | structure |
+|---|---|---|
+| seed: canopy / not / unlabelled | 125,990 / 71,376 / 36,658 | 111,174 / 76,187 / 46,663 |
+| spatial CV within own labels, macro-F1 / AUC | 0.9984 / 0.99996 | 0.9994 / 0.999999 |
+| canopy fraction of the cloud | 61.2% | 56.0% |
+| agreement with shipped calls | 1.000 (refit) | **0.947** |
+| recall of shipped canopy / shipped clear kept | — | 0.914 / 0.9993 |
+| canopy share: band > 263.283 / transition / gap / ≤ 260.1 | 0.996 / 0.348 / 0.003 / 0 | 0.972 / 0.163 / 0 / 0 |
+
+Where both seeds label a point they agree on canopy-vs-not for 99.99% of
+182,100 points. CV is high for both and says little: each model reproduces
+its own seed rule.
+
+**Disagreements.** 12,298 shipped-canopy points become not-canopy; 66 go
+the other way. The 12,298: median 0.75 m above the reference (p5–p95 0.02–
+1.96 m), 116 neighbours ≥ 2 m overhead, 4.4 m below the local DSM
+(per-cell maximum), planarity 0.34, z 260.9–264.3 m. They are low returns *under a
+crown*: understorey, or ground and bank faces whose reference sits slightly
+low. They are spread thinly (96 of the 5 m cells, a majority in only 2).
+In the cross-section figure the clearest case is a near-vertical bank face
+(z 260.3–263 m) that the z-band model calls canopy and the structure model
+does not. Which call is right cannot be settled without canopy truth. The
+two bootstraps encode different definitions: "high in this valley" against
+"standing clear of the ground".
+
+Sensitivity of the agreement to the positive cut-off (not used to choose):
+1.2 / 1.5 / 2 / 3 / 4 m → 0.961 / 0.959 / 0.953 / 0.947 / 0.920.
+
+### Inn — the stage is not switched off
+
+The premise that Inn's canopy stage stays off is wrong. Its own probe gives
+`frac_above_probe` 1.241% against `min_canopy_frac` 0.2%, so the stage runs
+on every recorded Inn fit (`runs/*/metrics.json`, `runs/ablation/inn_*`).
+On the two test-set fits it trains on 7,591 rebased-band canopy labels
+(`z > 383.756 m`) and calls 5.93% / 5.92% of the cloud canopy; median height
+of those calls 2.40 m above the reference (p5 / p95 1.51 / 3.58 m), i.e.
+shrubs. The 1.3% in the site profile and the stage's own probe are
+different numbers on purpose (cruder ground in the profile).
+
+Under the structure bootstrap, seeds 42 / 43: 2,862 canopy seeds (vs 7,591);
+3.92% / 3.93% called canopy; agreement 0.980 / 0.980 with the z-band refit;
+z-band canopy recall 0.658 / 0.661. The refit z-band models reproduce each
+fit's saved final labels exactly. Nothing in the change touches the presence
+gate, which runs before any label is made (unit-tested for both bootstraps).
+
+### What it can do to the reported numbers
+
+The merge relabels only land and uncertain points, and every scorer counts
+canopy as not-water, so **water F1 cannot move**. Measured: the water mask is
+identical under zones, structure and no canopy at all, on Pielach and on
+both Inn fits. §11's F1 0.911 and every pipeline F1 in §13–§17 are invariant by
+construction.
+
+What can move is the strict balanced accuracy, where abstention on a land
+point is a miss. Structure turns canopy into uncertain at 758 Pielach points
+(and uncertain into canopy at 11), and at 55 / 59 Inn points (1 back on
+seed 43). On Inn the bound without opening the labels: even if all 59
+were no-look land points, land recall drops by ≤ 59 / 45,670 = 0.13 points
+and balanced accuracy by ≤ 0.065, so 98.6% stays ≥ 98.5%. Under the older
+scoring (abstention on land counts right) nothing changes. On Pielach at
+most 758 of the 26,645 matches could become abstentions; whether any do is
+not looked up.
+
+### Verdict
+
+- The bands buy all the positives and under half the negatives. Their purity
+  against the shipped model is self-agreement.
+- A relative-height bootstrap with no new threshold reproduces 94.7% of the
+  shipped calls on Pielach and 98.0% on Inn. It calls less canopy (56.0%
+  against 61.2%; 3.9% against 5.9%), almost entirely low returns under
+  crowns that the z-bands call canopy by elevation alone. Neither definition
+  can be checked: there is no canopy truth.
+- It is "elevation-free" in the sense the paper uses for water: no absolute
+  elevation, no site-wide threshold. It still says "canopy is what stands
+  high", relative to a ground reference that itself depends on the
+  water model and on last echoes reaching the ground.
+- **A protocol-governed re-score is not worth asking for.** Water F1 is
+  invariant by construction, and the only moving metric is bounded at
+  ≤ 0.065 points on Inn. With the option in place, the paper can say:
+  "the canopy stage has an elevation-free bootstrap option (§19) that agrees
+  with the shipped one on 94.7% / 98.0% of points; the reported results use
+  the z-band default, and no reported water metric depends on the choice".
+  Making it the derived default is the author's call. It needs no re-score
+  for F1; strict balanced accuracy would need a one-line re-score under a
+  new protocol, and the bound says the answer in advance.

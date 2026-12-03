@@ -135,6 +135,26 @@ Result: CV macro-F1 **0.9984**, AUC 0.99996. ALL user-flagged points correct
 band canopy fraction 23.1% (down from 34% — grass/gravel no longer flagged).
 Cross-sections verified: overhanging branches at z 260–262 still detected.
 
+## Elevation-free bootstrap option (December 2026)
+
+`CanopyConfig(bootstrap="structure")` in the library (default stays
+`"zones"`; `derive_site_config` unchanged). It replaces the two z-bands with
+height above the water-aware reference: `> probe_height_m` (3 m) = canopy,
+`< -surface_tol_m` = not canopy. Water-surface and open-sky-low
+pseudo-negatives are unchanged. No new threshold. Full numbers:
+`context/paper_context.md` §19, `python src/diagnostics/diagnose_canopy_bootstrap.py [--inn]`.
+
+- z-bands supply 100% of positives and 45.9% of negatives; without them
+  the stage finds no canopy.
+- Structure vs shipped on Pielach: 94.7% agreement, 56.0% vs 61.2% canopy.
+  The 12,298 dropped points are low returns (median 0.75 m) under a crown:
+  understorey, or ground/bank faces. No canopy truth exists to say which
+  definition is right.
+- Inn: the stage **runs** (probe 1.24% > `min_canopy_frac` 0.2%), calling
+  5.9% shrubs (median 2.4 m). Structure gives 3.9%, 98.0% agreement.
+- Water labels are untouched by any canopy variant (merge only relabels
+  land/uncertain), so water F1 cannot change.
+
 ## Resume instructions (if session cut)
 
 1. Read this file. Check Status boxes.

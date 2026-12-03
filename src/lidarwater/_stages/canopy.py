@@ -16,7 +16,7 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 from ..artifacts import ArtifactId, ArtifactResolver
-from ..config import CanopyConfig
+from ..config import CANOPY_BOOTSTRAP_STRUCTURE, CanopyConfig
 from ..types import PipelineState
 
 LABEL_LAND, LABEL_WATER, LABEL_UNCERTAIN = 0, 1, 2
@@ -203,13 +203,38 @@ def _open_sky_low_mask(df: pd.DataFrame, config: CanopyConfig) -> np.ndarray:
             & (df["height_above_ref"] < config.low_height_max_m)).to_numpy()
 
 
-def _make_labels(df: pd.DataFrame, state: PipelineState, config: CanopyConfig) -> np.ndarray:
-    """-1 unlabeled, 0 not-canopy, 1 canopy, 2/3 pseudo-negatives."""
-    assert state.merged_label is not None and state.in_footprint is not None  # checked by fit()
+def _seed_labels_zones(df: pd.DataFrame, config: CanopyConfig) -> np.ndarray:
+    """Absolute elevation bands measured on the Pielach valley."""
     z = df["z"].to_numpy()
     labels = np.full(len(z), -1, dtype=int)
     labels[z > config.z_canopy_min] = 1
     labels[z <= config.z_clear_max] = 0
+    return labels
+
+
+def _seed_labels_structure(df: pd.DataFrame, config: CanopyConfig) -> np.ndarray:
+    """Height above the water-aware ground reference — relative, not absolute.
+
+    Standing clear of the ground by the probe height is canopy; returns below
+    the reference (riverbed, water column) cannot be foliage.
+    """
+    height = df["height_above_ref"].to_numpy()
+    labels = np.full(len(height), -1, dtype=int)
+    labels[height > config.probe_height_m] = 1
+    labels[height < -config.surface_tol_m] = 0
+    return labels
+
+
+def _seed_labels(df: pd.DataFrame, config: CanopyConfig) -> np.ndarray:
+    if config.bootstrap == CANOPY_BOOTSTRAP_STRUCTURE:
+        return _seed_labels_structure(df, config)
+    return _seed_labels_zones(df, config)
+
+
+def _make_labels(df: pd.DataFrame, state: PipelineState, config: CanopyConfig) -> np.ndarray:
+    """-1 unlabeled, 0 not-canopy, 1 canopy, 2/3 pseudo-negatives."""
+    assert state.merged_label is not None and state.in_footprint is not None  # checked by fit()
+    labels = _seed_labels(df, config)
 
     z_above_surface = df["z"].to_numpy() - state.local_surface_z
     at_surface = ((state.merged_label == LABEL_WATER) & state.in_footprint
@@ -273,7 +298,7 @@ def fit(state: PipelineState, config: CanopyConfig, resolver: ArtifactResolver) 
 
     n_positive = int((y[labeled] == 1).sum())
     if n_positive == 0:
-        return _set_no_canopy(state, len(df), frac)   # z-band bootstrap found no canopy examples
+        return _set_no_canopy(state, len(df), frac)   # bootstrap found no canopy examples
 
     pos_w = (y[labeled] == 0).sum() / n_positive
     model = xgb.XGBClassifier(**_XGB_PARAMS, scale_pos_weight=pos_w)

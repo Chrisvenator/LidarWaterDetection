@@ -176,7 +176,8 @@ once, after the design was frozen in commit 8c06eb3
 fit failed (F1 0.415 [0.28, 0.59], §13). The elevation rule `z < level +
 0.05 m` still scores 0.928 [0.87, 0.97] there; the derived pipeline is not
 shown to beat it (-0.025 [-0.074, 0.008]). The canopy stage still
-bootstraps from z-bands under either config.
+bootstraps from z-bands under either config unless
+`CanopyConfig(bootstrap="structure")` is set (§19; no water metric depends on it).
 
 Outputs go to `runs/<dataset>/` (`Workspace`), never into the repo-level
 `models/`, `pointclouds/`, `data_processed/` trees, which belong to Pielach.
@@ -292,6 +293,10 @@ Outputs go to `runs/<dataset>/` (`Workspace`), never into the repo-level
   cloud as a class the site does not contain (measured with the shipped
   Pielach model on Inn; 17.8% today. With the per-site fit, forcing it on
   relabels 0.8%).
+  **Inn is above the canopy gate**: its probe reads 1.24% against
+  `min_canopy_frac` 0.2%, so the canopy stage runs there and calls ~5.9% of
+  the cloud canopy (shrubs, median 2.4 m above the reference). Do not
+  describe the canopy stage as switched off on Inn (`context/paper_context.md` §19).
 
 **Inn evaluation labels — read before quoting any Inn number.** Audited
 2026-11-11 (`context/paper_context.md` §11, `src/diagnostics/audit_inn_labels.py`):
@@ -504,6 +509,17 @@ points-overhead counts, and waveform shape. Runs AFTER v10 because the reference
 surface needs the water model (water depth otherwise masquerades as vegetation
 height). merge_canopy.py then overrides v10 land/uncertain with canopy (label 4);
 water labels win conflicts. Full design + iteration log: `context/canopy_plan.md`.
+
+The library also has an elevation-free option, `CanopyConfig(bootstrap="structure")`
+(default stays `"zones"`; `derive_site_config` does not select it). It labels by
+height above the water-aware reference instead of z: `> probe_height_m` (3 m) is
+canopy, `< -surface_tol_m` is not. Agreement with the z-band model: 94.7% on
+Pielach, 98.0% on Inn. It calls less canopy, almost entirely low returns under
+crowns. There is no canopy truth, so neither definition is shown to be better.
+The merge never touches water labels, so **no water F1 depends on the canopy
+bootstrap**. Strict balanced accuracy can move by at most 0.065 points on
+Inn. A protocol re-score is not worth it. `context/paper_context.md` §19,
+`python src/diagnostics/diagnose_canopy_bootstrap.py [--inn]`.
 
 ## Parsing Waveform Data
 
