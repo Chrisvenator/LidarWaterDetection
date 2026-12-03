@@ -4,55 +4,242 @@ Working draft. Numbers come from `context/paper_context.md` §11–17 and are
 regenerated and asserted by `python scripts/make_paper.py`. **Do not write a
 number here that the script does not check.** Venue not yet chosen
 (`related_work.md` recommends MDPI *Remote Sensing*); format decisions are
-deferred.
+deferred, and this draft is written at full length with no page limit in
+mind.
 
 Status per section: `[outline]` not written, `[draft]` prose exists,
 `[frozen]` built from checked numbers only.
 
+Citations are given as author and year with the `context/related_work.md`
+entry key in brackets (`M1`, `C4a`, …), so that every one can be traced to
+the status mark that licenses it. Nothing is cited beyond what its mark
+allows.
+
 ---
 
-## Title and abstract `[outline]`
+## Title and abstract `[draft]`
 
 Working title: *Per-survey, label-free water and land classification of
 full-waveform topo-bathymetric LiDAR, and what it does not buy you.*
 
-The abstract's headline numbers, once prose exists: Pielach F1 0.911
-[0.84, 0.95] against an independent reference; Inn 98.6% [98.2, 98.9]
-balanced accuracy against blind labels; the same configuration on both
-sites, derived from four measurements of the cloud itself.
+### Abstract
 
-## 1. Introduction `[outline]`
+A green laser pulse returns the water surface, the column and the bed, and
+every product of a topo-bathymetric survey starts by deciding which returns
+are water. Published solutions need something a new survey does not have: an
+operator-drawn water surface, an infrared channel, or annotated training data.
+An elevation rule needs none of these and is often sufficient, until a bank
+lies below the water level. We classify water and land from the sampled green
+waveform with no labels, deriving every per-survey constant from four
+measurements of the cloud and keeping any site-wide elevation threshold out of
+the training labels. On the Pielach, Austria, it reaches F1 0.911 [0.842,
+0.953] on 26,645 points matched to an independent reference, matching that
+dataset's own published water surface model given the same 0.30 m headroom
+(0.909, paired −0.002 [−0.023, 0.031]). On the Inn, a dissimilar survey, same
+scanner, it reaches 98.6% balanced accuracy [98.2, 98.9] on 175,650 points
+labelled without sight of any output, scored once under a pre-registered
+protocol, and beats the best of three external label-free baselines (0.942,
+paired −0.043 [−0.055, −0.032]). It is the only method we ran that works on
+both. Where elevation is wrong by construction it is right — land 1.6 m below
+the level, land recall 0.920 against 0.000 — but a Gaussian mixture on
+elevation and reflectance handles that case too, and we lose on very shallow
+bright water at the bank, calling 3 of 36 points water where a waveform
+clustering recovers 30.
 
-- Green-wavelength topo-bathymetric LiDAR gives water surface, water column
-  and bed returns from one pulse; the water/land decision is the first step
-  of every downstream product (boundary, bathymetry, change detection).
-- The usual solutions need something a new survey does not have: an
-  operator-drawn water surface, an infrared channel, or annotated training
-  data (`related_work.md` M5, C1/C3/C5, C6/C7/C8). The exception is
-  automatic training-data selection from an elevation or intensity
-  histogram (C4, C4a), which works without labels — including on a single
-  532 nm channel — but whose labels pass through a site-wide elevation
-  threshold, and whose settings are chosen per dataset.
-- An elevation rule is the obvious label-free fallback and is often enough —
-  until a bank lies below the water level, which is where it is wrong by
-  construction, not by tuning.
-- Contribution, stated honestly: one configuration, derived per survey from
-  four measurements of the cloud, that needs no labels and works on two very
-  different surveys; the only method tried here that does. Plus a full
-  account of where it loses.
+*(250 words. The last sentence carries two of the paper's stated limits; it
+should be the last thing cut.)*
+intervals, never the sentences.)*
 
-## 2. Related work `[outline]`
+## 1. Introduction `[draft]`
 
-From `context/related_work.md` only, at the level each entry's status mark
-allows. Four groups: the reference group's own Pielach work; rule-based
-water-surface detection; supervised waveform classification; label-free and
-self-supervised point-cloud work. Say plainly that every ingredient exists
-separately (C4, C11, C6, L4, L8) and that the combination plus the per-survey
-derivation is what is new. Follow `related_work.md` "Positioning"
-(rewritten 2026-12-02): label-free land/water classification from a green
-channel is *not* new (C4a); green full waveforms, labels without a
-site-wide elevation threshold, and one derived configuration that works on
-both surveys are what is left.
+A green laser pulse entering water yields returns from the surface, from
+volume backscatter in the column, and from the bed, which is what makes
+532 nm topo-bathymetric LiDAR a bathymetry instrument rather than a terrain
+one (Mandlburger et al. 2020, M3; Schwarz et al. 2019, W4). Everything a
+survey is flown for — the water boundary, the depth model, change between
+epochs, instream habitat mapping — begins with the same decision: for each
+return, water or land. That decision is normally made once, early, and
+everything downstream inherits it.
+
+The published ways of making it all require an input a newly flown survey
+does not have. Rule-based water-surface detection classifies points at or
+below a water-surface model as water, but that model is drawn by an operator
+in cross-sections (Mandlburger et al. 2015, M5) or derived from a second,
+near-infrared scanner (Höfle et al. 2009, C1; Zhao et al. 2019, C3;
+Mandlburger et al. 2025, M1). Supervised classifiers reach very high accuracy
+on green waveforms, both as 1-D convolutional networks (Liang et al. 2023,
+C6) and as tree ensembles on decomposition features (Kim and Lee 2026, C7),
+but they need annotated points. The exception is automatic training-data
+selection: Shaker et al. (2019, C4) and its open precursor (Yan et al. 2018,
+C4a) split an elevation or intensity histogram with a Gaussian mixture, apply
+an elevation threshold to the result, and train a maximum-likelihood
+classifier on it, with no hand labels at all — including, at one river site,
+from a single 532 nm channel's intensity. So label-free land/water
+classification is published, and we do not claim it. What its labels pass
+through is a site-wide elevation threshold, and which histogram, return set
+and post-processing steps are used is chosen per dataset by the operator.
+
+The obvious label-free fallback is a bare elevation rule: water is whatever
+lies at or below the modal water level. It is a strong baseline and should be
+reported as one. On our Pielach reference it scores F1 0.928 [0.868, 0.968],
+which this paper's method does not beat; on the Inn test set it scores 95.2%
+balanced accuracy [91.4, 97.9]. It fails only where its premise fails — where
+land lies at or below the water level. That happens in the Inn survey twice:
+a bank that rises and then falls to a median 1.6 m below the level, where the
+rule gets 0 of 2,249 land points, and a gravel spit sitting at the level,
+where it gets 84 of 2,121. No amount of tuning the margin repairs this; the
+rule is wrong by construction there.
+
+**Contribution.** We report one label-free configuration whose per-survey
+constants come from four measurements of the point cloud, and which
+classifies water and land on two very different surveys of the same scanner.
+Stated honestly, and matching §6 one for one:
+
+1. **One configuration, two surveys, no labels.** F1 0.911 [0.842, 0.953] on
+   the Pielach reference matches (n = 26,645, 28 ten-metre blocks) and 98.6%
+   balanced accuracy [98.2, 98.9] on the Inn no-look labels (n = 175,650, 191
+   blocks), with every absolute threshold rebased by `derive_site_config`
+   and nothing else changed between the sites (§6.1, T1, T4).
+2. **External comparison.** On Pielach the method matches the reference
+   dataset's own published water surface model given the same headroom; on
+   Inn it beats the best of three external label-free baselines. None of the
+   baselines works on both sites, and that absence is the main result
+   (§6.3, T5, figure 7).
+3. **Where an elevation rule is wrong by construction, this is not.** Land
+   1.6 m below the water level: land recall 0.920 [0.879, 0.946] against
+   0.000. Gravel spit at the level: 1.000 against 0.040 [0.000, 0.092]
+   (§6.2, figure 3). This was pre-registered and scored once.
+4. **…but those strata are not evidence for our labelling.** A
+   two-component Gaussian mixture on elevation and reflectance also handles
+   both, and beats us on the first (0.976 [0.927, 0.997], paired +0.056
+   [0.035, 0.072]) (§6.4).
+5. **An ablation of every stage**, whose most useful finding for a
+   practitioner is that the deep waveform model is not necessary on either
+   survey (§6.5, T3).
+6. **A full account of where the method loses**: bright water a few
+   centimetres deep at the bank (3 of 36 points, where a label-free
+   waveform clustering gets 30), and the same under-call at the Pielach
+   channel margin (§6.4, figure 4).
+
+What this does not buy: it is not shown to beat an elevation rule where
+elevation separates the classes, it is two surveys of one sensor, and its
+canopy stage still bootstraps from elevation bands. Those limits are stated
+where each claim is made and collected in §8.
+
+## 2. Related work `[draft]`
+
+Four groups of work bear on this paper. The first supplies the data and the
+reference this paper is measured against; in the other three, every
+ingredient of our method already exists separately.
+
+**The reference group's own work on this river and this sensor.** The Pielach
+has been surveyed repeatedly by Mandlburger and co-workers since 2013
+(Mandlburger et al. 2013, M4; 2023, M6), and the October 2024 campaign we use
+as a reference is their RIEGL VQ-840-GL and miniVUX-3UAV survey after the
+September 2024 flood (Mandlburger et al. 2025, M1), published with a
+classified point cloud and a 0.5 m water surface model (M2). The closest
+prior art for the decision this paper makes is their 2015 Pielach paper
+(M5): a water-surface model is built semi-automatically from
+cross-sections in which an operator defines the water level and lateral
+extent, and then "all points on or below this surface are classified as
+water", with wet points split further by reflectance, depth below the
+surface and neighbourhood density. That is an elevation rule against a local
+surface plus a reflectance cue — the same two signals our bootstrap uses —
+with the surface supplied by a human and the thresholds set per mission. The
+sensor itself documents about 1.5 ns pulses at 532 nm and two waveform
+recording modes (M3, S1, M6; see §3), and the Surface-Volume-Bottom algorithm
+that extracts the reference cloud's points assumes water and does not decide
+whether a pulse hit water or land (Schwarz et al. 2019, W4; M1 treats its
+points on land as outliers). The same group has also published an
+unsupervised classifier for a bathymetric-LiDAR class (macrophytes,
+Rhomberg-Kauert et al. 2024, M9), so "no labels" by itself is not new in this
+literature, and its most recent supervised work loses accuracy between two
+ponds of a single survey (Pournodrati et al. 2026, M11).
+
+**Rule-based water-surface and water/land detection.** The classical
+automatic method uses near-infrared intensity and laser-shot dropouts with
+region growing, demonstrated among others on the Inn (Höfle et al. 2009, C1).
+Zhao et al. (2019, C3) fit a RANSAC plane to an infrared channel's points and
+derive elevation threshold intervals from the water-surface points' mean and
+standard deviation, reporting 98.26% on Optech CZMIL data. Both need a
+wavelength at which water is nearly opaque, which a green-only survey does
+not have, and both decide on elevation once the surface is known.
+
+**Automatic training labels followed by a supervised classifier.** This is
+the design closest to ours. Shaker et al. (2019, C4) propose two automatic
+training-data selection methods, one of them a Gaussian mixture on an
+elevation or intensity histogram, feed the selected points to a
+log-likelihood classifier on multispectral LiDAR features, and add two
+optional post-classification steps; the open precursor (C4a) gives the method
+in full and reports over 96% overall accuracy at a shore site and 96.5% at a
+river site, the latter using only the 532 nm channel's intensity and
+elevation because the infrared channels had too few returns over water. Its
+labels pass through `z < mean_w + 2 sd_w` and a post-classification elevation
+step, and the choice of histogram variable, return set, component count and
+post-steps is made per dataset. Lowell and Calder (2021, C11) run the same
+two-step idea in bathymetry — unsupervised k-means for preliminary labels,
+then XGBoost on pulse attributes. Liang et al. (2021, C5) cluster infrared
+waveform features with k-means and correct mislabelled clusters with DBSCAN
+on the laser-spot positions, label-free throughout; their reference is itself
+derived from an elevation method (C3), and the authors state the approach
+"is not applicable to green-only ALB systems" because it rests on water
+absorbing 1064 nm at the surface.
+
+**Supervised waveform classification and label-free representation
+learning.** 1-D convolutional networks on raw green waveforms already
+classify ocean against land (Liang et al. 2023, C6), and tree ensembles on
+Gaussian-decomposition features already discriminate land and water from a
+single green wavelength (Kim and Lee 2026, C7) — the nearest supervised
+counterpart to our XGBoost head, and supervised with ground-truth labels. On
+the self-supervised side, masked autoencoders come from images (He et al.
+2022, L1), were carried to point clouds (Pang et al. 2022, L2) and to 1-D
+time series (Zerveas et al. 2021, L3), and a masked autoencoder for
+full-waveform LiDAR exists: FWL-MAE masks whole spatial patches of a
+histogram volume from an automotive-type full-waveform sensor and is
+fine-tuned on dense peak annotations (Ikeda et al. 2026, L4). Our pseudo-label
+refinement is Lee's (2013, L8) mechanism, and the regime as a whole is
+"inaccurate supervision" in the sense of the weak-supervision review of Gao
+et al. (2026, L5), with Snorkel (Ratner et al. 2017, L6) the general-ML name
+for writing labelling rules instead of labels.
+
+**Positioning.** Every ingredient exists separately: automatic labels then a
+classifier (C4, C4a), unsupervised labels then gradient boosting (C11),
+unsupervised waveform clustering with a spatial correction (C5), 1-D CNNs on
+green waveforms (C6), masked pretraining on full-waveform LiDAR (L4), and
+pseudo-labelling (L8). What we claim is narrower than "label-free water
+classification", which C4a already did on a 532 nm channel. Three things are
+left. First, the input is the *sampled green waveform* of a topo-bathymetric
+scanner, not discrete-return attributes (C4) and not infrared waveforms (C5);
+we found no label-free water/land classifier on green full waveforms (§5c of
+`related_work.md`, with the limits of that search stated there). Second, the
+bootstrap labels contain no site-wide elevation threshold: a point is called
+water or land relative to its own 3 m cell's dense surface sheet. That is a
+difference of design, and we are explicit in §6.4 that it is **not** a
+demonstrated advantage on land below the water level, because a Gaussian
+mixture baseline beat us there and C4's own land-depression modification was
+not run. Third, one configuration derived from four measurements of each
+cloud works on two very different surveys, and none of the label-free
+baselines we ran does (§6.3); C4a chooses its method, histogram variable,
+return set and post-steps per dataset.
+
+One objection deserves a direct answer rather than silence: you compare only
+against your own elevation rule; Shaker et al. already select land and water
+training data automatically, from a green channel too; Kim and Lee and Liang
+et al. already classify green waveforms; and Paul et al. (2025, C12) transfer
+a PointCNN river model to an unseen third river across two sensor types — so
+what does the deep waveform model add, and is your transfer failure a property
+of the data or of your features? The answers, in order: (i) three external
+label-free baselines were run under a protocol frozen beforehand, two of them
+on both sites and the third, the reference dataset's own published water
+surface model, wherever such a product exists (§6.3); (ii) the bootstrap-only
+row is in the main results table, so the contribution of the waveform model is
+visible rather than implied, and §6.5 says plainly that the deep model is not
+necessary; (iii) our transfer claim is restricted to *waveform* features
+between *these two* differently recorded surveys, with C12 cited as the
+contrasting geometric result, and the cause is explicitly not identified (§7).
+On C4 specifically we are candid: our Gaussian-mixture baseline is a baseline
+*in the spirit of* C4, not C4's method, the journal text's land-depression
+modification is unread, and the objection "you did not run C4" stands (§8).
 
 ## 3. Data `[outline]`
 
