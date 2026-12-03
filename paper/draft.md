@@ -815,18 +815,64 @@ To be written into the body, not a footnote.
   applied to the noise-gated feature, so it passes 57.0% rather than the
   intended 48.6%.
 
-## 9. Data and code availability `[outline]`
+## 9. Conclusion `[draft]`
 
-Code and the one-command regeneration are in the repository. The inputs
-(2.8 GB) must be archived with a DOI, otherwise the claim holds only on one
-machine. The Pielach reference and its water surface model are already
-public (record `taz19-r6618`, CC-BY 4.0).
+The water/land decision on a green topo-bathymetric survey can be made
+without labels, without an operator-drawn water surface and without a second
+wavelength, by measuring four properties of the cloud, labelling each 3 m
+cell relative to its own dense surface sheet, and resolving those labels
+against a locally estimated water surface. One such configuration reached
+F1 0.911 [0.842, 0.953] against an independent classified reference on the
+Pielach and 98.6% balanced accuracy [98.2, 98.9] against blind labels on the
+Inn, and it was the only method we ran that worked on both. It matches, and
+is not shown to beat, both a bare water-level rule and the reference
+dataset's own published water surface model on the site where elevation
+separates the classes; it is right where that premise fails, though a simpler
+Gaussian-mixture baseline is right there too; and it loses to both on bright
+water a few centimetres deep at the bank, where a label-free waveform
+clustering does better than either. An ablation of every stage shows the deep
+waveform model is not necessary on either survey. What the two surveys
+support is therefore a way of *deriving* a label-free configuration per
+survey, evaluated once against labels drawn without sight of its output —
+not a model that transfers.
+
+## Data and code availability `[draft]`
+
+**`[PENDING: data licence]`** — whether the two surveys may be published is
+unresolved (`context/archive_deposit.md` §3). Exactly one of the following
+two sentences is to be used, and no owner or licence is to be named until the
+question is settled.
+
+> *If deposit is permitted:* The point clouds, waveform records and
+> evaluation labels of both surveys are archived at `[REPOSITORY]` under
+> `[DOI]`, together with the saved model outputs the paper's numbers are
+> scored from.
+
+> *If deposit is not permitted:* The Pielach survey is publicly available
+> from its own published record (Mandlburger et al. 2025, DOI
+> 10.48436/taz19-r6618, CC BY 4.0), including the classified point cloud used
+> here as a reference and the water surface model used as baseline B1. The
+> Inn survey and its evaluation labels are available from the data owner on
+> reasonable request.
+
+The analysis code, the two pre-registered protocols and the one-command
+regeneration of every table, figure and headline number in this paper are in
+the repository at `[CODE DOI]`. `python scripts/make_paper.py` re-scores the
+saved model outputs, re-measures both site profiles, checks 97 reported
+numbers against their recorded values and fails before writing anything if
+one differs; it fits nothing. Reproducing the numbers end to end, rather than
+re-scoring them, additionally requires the archived inputs above (about 3 GB),
+without which the one-command claim holds only on the authors' machine.
 
 ---
 
 ## Open decisions
 
-1. Venue, which fixes length and template.
-2. Whether the transfer study (§12) stays in as supplementary or is dropped.
-3. Whether to implement an elevation-free canopy stage before submission, or
-   to state the dependency as a limitation.
+1. Venue, which fixes length and template. Nothing in this draft depends on
+   it; trimming is a separate step and no LaTeX conversion has been started.
+2. The data licence, which fixes the availability statement above.
+3. Whether the transfer study (§7, supplementary) stays in or is dropped.
+4. Whether to implement an elevation-free canopy stage before submission, or
+   to state the dependency as a limitation (currently the latter, §8).
+5. Whether the abstract's final two sentences survive the word limit; they
+   carry two of the paper's three stated limits.
