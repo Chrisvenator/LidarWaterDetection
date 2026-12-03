@@ -828,17 +828,18 @@ def reflectance_note(report: dict) -> str:
     low, high = transfer["auc_ci95"]
     return (f"As a water score, reflectance has AUC {own[mt.PIELACH]:.3f} on Pielach and "
             f"{own[mt.INN]:.3f} on Inn: water is the darker class on both, but on Inn only "
-            f"just.\nA rank model fitted on Pielach scores AUC {transfer['auc']:.3f} "
-            f"[{low:.3f}, {high:.3f}] on Inn's hand-drawn regions.\nThe 0.970 it scores on "
-            f"the 65 picked points is an artefact of their bright land sample (section 12) "
-            f"and is not plotted here.")
+            f"just.\nInn's two curves in B cross, so reflectance is not monotone in the class "
+            f"there and its AUC understates what one dB threshold can do.\nA rank model "
+            f"fitted on Pielach scores AUC {transfer['auc']:.3f} [{low:.3f}, {high:.3f}] on "
+            f"Inn's hand-drawn regions. The 0.970 it scores on the 65 picked points is\nan "
+            f"artefact of their bright land sample (section 12) and is not plotted here.")
 
 
 def reflectance_transfer(report: dict, sites: dict[str, TransferSite], out_dir: Path) -> None:
     """Figure S3: absolute dB and within-site rank, both surveys overlaid."""
     use_style()
-    fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH_IN, 3.1))
-    fig.subplots_adjust(left=0.075, right=0.985, top=0.90, bottom=0.285, wspace=0.26)
+    fig, axes = plt.subplots(1, 2, figsize=(PAGE_WIDTH_IN, 3.3))
+    fig.subplots_adjust(left=0.075, right=0.985, top=0.90, bottom=0.315, wspace=0.26)
     rank_curve(axes[0], sites, report)
     rank_distribution(axes[1], sites)
     fig.text(0.015, 0.025, reflectance_note(report), fontsize=6.8, color=SECONDARY,

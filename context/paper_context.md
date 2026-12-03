@@ -200,12 +200,33 @@ none of the four is needed for the methods claim.
 
 The honest-label join behind S3 and S4 is checked against the label counts
 `measure_transfer` recorded, so a figure cannot plot a different reference
-than §12 read. Two things read differently in the plots than in the §12
-tables: Inn's reflectance barely separates the classes on the regions (AUC
-0.457, against 0.149 on Pielach — S3), and on Pielach it is *land*, not
-water, that gives the more sharply peaked record (`max_amp_norm_by_energy`
-0.230 against 0.181 — S4), the opposite of the compactness heuristic the
-first labeller was built on.
+than §12 read.
+
+Three things read differently in the plots than in the §12 tables, all
+stated rather than smoothed over:
+
+1. **Inn's reflectance ROC is not monotone** (S3, panel B: the two class
+   curves cross near rank 0.42). As a water score its AUC is 0.457 — below
+   chance, i.e. water is nominally the darker class — yet a single
+   dark-is-water threshold scores 0.705 balanced accuracy on the same
+   regions, which is the 70.5% CLAUDE.md records. AUC assumes a monotone
+   score and understates reflectance here; the two numbers are consistent
+   only because the empirical ROC is non-concave. Do not quote the AUC as
+   "reflectance is useless on Inn".
+2. **Pielach's land records are the more sharply peaked of its two classes**
+   (S4: `max_amp_norm_by_energy` 0.230 against 0.181, feature AUC 0.277) —
+   the opposite of the "water waveforms are compact and early" heuristic the
+   first labeller was built on. The mean grids show the same thing: water's
+   mean curve is wider (half-maximum 10 bins) than land's (3 bins), because
+   water's surface and bed echoes sit at different delays per point.
+3. **The export four are not the only features that flip** (S2):
+   `energy_center_norm` and `n_peaks` reverse sign between the surveys too,
+   so six of eleven flip, not four. That is why dropping the four leaves
+   transfer where it was (figure S1, panel B) — §12's Q4 reached the same
+   place by re-exporting instead. Of the five that keep their sign, only
+   `peak_amp_ratio` keeps a comparable size with both intervals clear of
+   zero; `energy_ratio_late` keeps its sign but is five times larger on
+   Pielach (+0.99) than on Inn (+0.20).
 
 **Older diagnostic plots** (`validation_results/water_extent_overlay.png`,
 `models/v10/*.png`, `models/final/*.png`, `models/canopy_v1/*.png`,
