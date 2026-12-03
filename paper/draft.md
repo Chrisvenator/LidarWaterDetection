@@ -566,10 +566,10 @@ Three principles, stated because they decide how the numbers may be read.
 ### 6.1 Both sites, one configuration
 
 The same derived configuration reaches **F1 0.911 [0.842, 0.953]** on the
-Pielach reference matches and **98.6% [98.2, 98.9]** balanced accuracy on
-the Inn blind labels (seed 43: 98.5%). Abstentions count as misses
-throughout; under the looser convention that counts an abstention on a land
-point as correct, the same Inn output scores 99.5%. Tables T1, T2.
+Pielach reference matches and **98.6% [98.2, 98.9]** balanced accuracy on the
+Inn blind labels (seed 43: 98.5%). Abstentions count as misses throughout;
+under the looser convention that counts an abstention on a land point as
+correct, the same Inn output scores 99.5%. Tables T1, T2.
 
 ### 6.2 Against an elevation rule
 
@@ -642,29 +642,153 @@ specific stratum (our GMM and k-means baselines; next section).
   rate.
 - **The Pielach channel margin** under-calls in the same way (§11).
 
-### 6.5 What each stage contributes `[outline]`
+### 6.5 What each stage contributes `[draft]`
 
-From T3: the deep model is not necessary; on Pielach the XGBoost head alone
-matches or beats the full pipeline, and on Inn bootstrap plus geometry with
-no model equals it. Write this plainly — it is the most useful thing in the
-paper for a practitioner.
+Table T3 reports every stage of the method as an arm of the same fits: each
+arm shares its bootstrap labels and trained models with the others and
+differs only in what reaches the geometry stage, so the comparisons are
+paired and within one fit. Two findings matter more than the rest, and
+neither flatters the learned part of the pipeline.
 
-## 7. Discussion `[outline]`
+**The deep model is not necessary on either survey.** On Inn, the arm with
+**no learned model at all** — the bootstrap labels handed straight to
+geometry — reaches 0.9932 balanced accuracy [0.9900, 0.9962] against 0.9938
+[0.9907, 0.9964] for the full pipeline, a paired difference of −0.0005
+[−0.0025, 0.0017], indistinguishable from zero and of the same order as the
+variation between two seeds of one fit. On Pielach, fitted from scratch with
+the original elevation-band labels, the XGBoost head alone is at or above the full
+pipeline (paired +0.026 F1 [0.009, 0.048]), and logistic regression on the
+same scalars is level with it (−0.008 F1 [−0.061, 0.048]). The network earns
+its place on Inn
+only against XGBoost, not against the absence of a model, and on no Pielach
+fit does it beat XGBoost. A practitioner reproducing this work should start
+with gradient boosting on the eleven scalars and add the network only if a
+measurement on their own site justifies it. The one caveat: logistic
+regression does fail on Inn (T3), so a *linear* model is not a general
+substitute — XGBoost is.
 
-- A per-survey, label-free fit is a reasonable default when no labels exist;
-  it is not shown to beat a water-level rule where one applies.
-- Cross-site transfer of waveform features does not work (§12, supplementary):
-  Pielach→Inn AUC 0.43–0.65, Inn→Pielach 0.63–0.73. Reflectance rank does not
-  transfer either (0.601). A model fitted for one site should be used only
-  there.
-- The shallow-margin failure has a physical cause, not a tuning error: in
-  very shallow water the surface and bottom echoes merge (`related_work.md`
-  M6: no SVB surface echo below about 25 cm, the pulse length; C5: "the
-  merge effect in very shallow waters"; W4; pulse about 1.5 ns, M3). That
-  this is why our heads call these points land is our diagnosis (§16), not
-  a cited fact — word it so. A waveform
-  clustering sees that case; our learned heads do not. Obvious future work,
-  deliberately left untuned because both test sets are now used.
+**Which stage does the work depends on the site.** On Inn the bootstrap
+already reaches 0.9755 balanced accuracy / 0.9912 F1 on the development
+regions by itself, and either geometry on top of it or a model without
+geometry gets to the full pipeline's score; stacking both adds nothing
+measurable. On Pielach the bootstrap labels are much weaker (F1 0.755
+[0.604, 0.846] for the sheet labels; 0.808 after geometry), and the learned
+head is what takes the result to F1 0.903 [0.821, 0.946]. So the method is
+not one mechanism
+with a fixed division of labour: it is a bootstrap whose output a model or a
+geometric prior can repair, and which of the two is load-bearing is a
+property of the site.
+
+Two further rows of T3 are worth stating because a reviewer will find them.
+First, on Pielach the plain elevation rule matches or beats the full
+pipeline, as §6.2 already says. Second, the *elevation-free* configuration
+with the earlier top-surface bootstrap fails on Pielach outright (F1 0.415
+[0.278, 0.586], the bootstrap alone 0.290): under closed canopy the top of a
+cell is a crown, which is what the sheet bootstrap of §4.3 was designed for.
+The sheet labels are therefore not a refinement of the surface labels but the
+difference between working and not working on a wooded site.
+
+## 7. Discussion `[draft]`
+
+**When a per-survey, label-free fit is the right default.** The result worth
+acting on is not a score but a division of labour: everything that is a
+property of the *instrument and survey* — the elevation of the water, the dB
+scale, the form of the waveform record, whether there are trees — is measured
+from the cloud, and everything that is a property of *water* — the
+architecture, the dimensionless features, every ratio — is fixed. On these
+two surveys that split suffices to carry one configuration across a 120.5 m
+elevation offset, a 14.1 dB reflectance offset, two waveform recording modes
+and a 35-fold difference in canopy share (T4). The honest claim is a
+practical one: where no labels exist, a per-survey fit of this kind is a
+reasonable default, it needs no operator-drawn surface and no second
+wavelength, and on Pielach it is **not** shown to beat a bare water-level
+rule (paired −0.025 F1 [−0.074, 0.008]). Where a water level separates the
+classes, use the water level. The case for the method is the site where that
+premise breaks, plus the fact that nothing has to be re-tuned to find out
+which site one is on.
+
+**Why we do not offer a cross-site model.** We measured transfer between the
+two surveys directly, and it fails. Within a site, waveform-only
+classification works: AUC 0.993 [0.990, 0.995] on Inn and 0.890
+[0.806, 0.946] on the Pielach reference matches. Across sites it does not:
+Pielach → Inn is at chance (AUC 0.567 raw, 0.430 with site-rank encoding,
+0.647 on the raw grid), and Inn → Pielach keeps a weak ranking signal
+(0.702, 0.725, 0.638) with no usable decision threshold — balanced accuracy
+0.52 to 0.57. The paired gap to the within-site ceiling is 0.426
+[0.413, 0.443] in the first direction and 0.188 [0.116, 0.266] in the second.
+Site-rank normalisation does not rescue it; dropping the four features that
+differ most between the surveys does not; and reflectance rank does not
+transfer either (Pielach → Inn AUC 0.601 [0.486, 0.740], an interval that
+includes 0.5). Following the definitions of Wang et al. (2019, D3) and Zhang
+et al. (2023, D4), this is negative transfer and not merely failed transfer,
+because the comparison is to a target-only fit that works.
+
+**What we cannot say is why.** We re-exported both surveys through one common
+echo-window function and then matched the time axis and the range gate. The
+gap and cluster features' between-site differences *vanish* rather than
+realign, and scalar transfer never recovers; the raw grid recovers partly,
+and only once the time axis is matched, which is a pulse and sampling
+difference rather than an export one. So the tempting explanation — that the
+features encode the vendor's export format — is **not supported** by our own
+control. Recording mode, instrument settings (the Inn echo is 69 samples wide
+at half maximum against 3 on Pielach) and the two rivers themselves are
+confounded, and two surveys cannot separate three causes. The claim is
+therefore deliberately narrow: between these two differently recorded
+surveys, a waveform-only classifier fitted on one does not work on the other,
+so fit per site. It is not a claim about rivers in general, and the
+counter-example is published: Paul et al. (2025, C12) transferred a
+geometry-based point-cloud network to an unseen third river across two sensor
+types. Geometry travels better than waveform shape, at the price of needing
+manual labels. The transfer study is supplementary material, not a result of
+this paper.
+
+**The shallow-margin failure is physical, and we left it alone on purpose.**
+Both sites show the same under-call: bright returns from water a few
+centimetres deep at the channel margin are called land (§6.4, figure 4). The
+physics is documented. Below a depth of about the pulse length — roughly 25 cm
+— no distinct surface echo is resolvable and the surface and bottom returns
+merge (M6; W4 was designed for exactly this regime; the pulse is about 1.5 ns,
+M3), and C5 names "the merge effect in very shallow waters" as the reason
+green waveforms discriminate water and land poorly. What such a return looks
+like to our features is bright, many-peaked and long — the land signature.
+**That this merging is *why our heads* call these points land is our
+diagnosis, not a cited result**. §6.4 locates it: most of the land calls on
+the Inn stratum lie outside the water footprint, where geometry is never
+consulted and both heads are confidently wrong, and only a handful are the
+probability guard vetoing geometry inside it. One threshold therefore does not
+fix it. The label-free k-means baseline recovers 30 of these 36 points where
+we recover 3, so the information is in the waveform and our learned heads are
+not using it; that is the most concrete direction for future work in this
+paper. We did not pursue it, and the reason is methodological rather than
+technical: both test sets have now been scored, so any change motivated by
+these 36 points would be tuning on a used-up test set. The fix belongs to a
+new survey with its own held-out labels.
+
+**What the ablation means in practice.** §6.5 is the most useful section for a
+reader who wants to apply this, and its message is unflattering to the deep
+model: on Inn a configuration with no learned model at all is
+indistinguishable from the full pipeline, and on Pielach gradient boosting on
+eleven scalars is at or above it. Three practical consequences follow. First,
+the contribution of this paper that survives the ablation is the *bootstrap* —
+the sheet labels — and not the network; the sheet labels are what lift Pielach
+from F1 0.634 to 0.755 before any model sees them, and what fail (0.290) if
+the cell's top is used instead. Second, the right engineering order is
+bootstrap, then geometry, then a model, measuring after each step; on a site
+like Inn the first two were enough, with no learned model at all. Third, the
+masked autoencoder, which is the most fashionable component here, is the one
+with the least evidence behind it in these results, and we say so rather than
+leaving it implied. Reporting a pipeline without the bootstrap-only and
+no-model rows is what makes a method look stronger than its evidence.
+
+**On abstention.** Our scoring counts the uncertain class as an error for
+both classes, which costs about 0.9 points of balanced accuracy on Inn
+relative to the convention that an abstention on a land point is correct
+(99.5% against 98.6%). We report the strict figure because an abstention is a
+real cost to a downstream product, but the distinction matters for anyone
+comparing with the literature, where it is rarely stated. A pipeline that
+abstains on 1% of points and is right on the rest is a different object from
+one that decides everything and is wrong on 1%, and the residual error here
+is mostly of the first kind.
 
 ## 8. Limitations `[frozen]`
 
