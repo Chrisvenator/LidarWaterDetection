@@ -8,8 +8,13 @@ scoring functions of the diagnostic scripts that first produced each number
 (``evaluate_inn_testset``, ``diagnose_bootstrap``, ``ablate_models``,
 ``audit_pielach_validation``), re-measures the two site profiles on the raw
 clouds, asserts that every headline number equals the value recorded in
-``context/paper_context.md`` sections 11 and 13-15 to the printed precision,
+``context/paper_context.md`` sections 11 and 13-17 to the printed precision,
 and writes ``paper/tables/`` and ``paper/figures/``.
+
+Section 12 (the supplementary transfer study) is the one group that is read
+from its saved report rather than re-scored: reproducing it means training
+XGBoost per cell of the transfer matrix. Those checks therefore assert that
+the draft quotes the saved run, not that the run reproduces.
 
 It fails loudly, before writing anything, if a saved output it needs is
 missing (that number cannot be regenerated without a fit) or if a
@@ -21,6 +26,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import dataclasses
+import json
 import sys
 from pathlib import Path
 from typing import Callable
@@ -45,6 +51,7 @@ PAPER_DIR = ROOT / "paper"
 TABLE_DIR = PAPER_DIR / "tables"
 FIGURE_DIR = PAPER_DIR / "figures"
 ABLATION_DIR = ROOT / "runs" / "ablation"
+TRANSFER_RESULTS = ROOT / "runs" / "transfer" / "transfer_results.json"
 NOT_REPRODUCIBLE = "[NOT REPRODUCIBLE WITHOUT FIT]"
 
 SEED_42, SEED_43 = ts.FIT_NAMES
@@ -99,6 +106,7 @@ def required_inputs() -> dict[str, list[Path]]:
         "section 17 (baselines)": [bl.WSM_TIF, bl.PIELACH_GRIDS, bl.PIELACH_FEATURES,
                                    bl.INN_CACHE / "features.parquet",
                                    bl.INN_CACHE / "waveform_grids_norm.npy"],
+        "section 12 (transfer study)": [TRANSFER_RESULTS],
     }
 
 
@@ -126,6 +134,7 @@ class Results:
     profiles: dict                # verify_ledger.site_profile per site
     baselines: dict               # evaluate_baselines report (section 17)
     gmm: dict                     # why B2 collapses on Pielach (section 17)
+    transfer: dict                # measure_transfer report, read from disk (section 12)
 
 
 def without_samples(rows: list[dict]) -> list[dict]:
@@ -189,11 +198,23 @@ def gmm_diagnosis() -> dict:
             "water_above_bank_share": float(np.mean(z[called_water] > GMM_BANK_Z_M))}
 
 
+def read_transfer() -> dict:
+    """Section 12, the supplementary transfer study.
+
+    Read, not re-scored: ``measure_transfer`` trains XGBoost per cell of its
+    matrix, and nothing here fits a model. The checks below therefore assert
+    that the numbers the draft quotes are the ones the saved run produced,
+    not that the run reproduces.
+    """
+    return json.loads(TRANSFER_RESULTS.read_text())
+
+
 def regenerate() -> Results:
     profiles = {site: vl.site_profile(mt.raw_cloud(site)) for site in (mt.PIELACH, mt.INN)}
     return Results(testset=score_testset(), unified=score_unified(), ablation=score_ablation(),
                    pielach_audit=audit_pielach(), diagnosis=diagnose_bootstrap(),
-                   profiles=profiles, baselines=score_baselines(), gmm=gmm_diagnosis())
+                   profiles=profiles, baselines=score_baselines(), gmm=gmm_diagnosis(),
+                   transfer=read_transfer())
 
 
 # --------------------------------------------------------------------------
@@ -514,9 +535,60 @@ def baseline_headlines() -> list[Headline]:
     ]
 
 
+def transfer_headlines() -> list[Headline]:
+    """Section 12: the supplementary cross-site transfer study, read from disk."""
+    s12, waveform, grid = "12", "waveform11", "grid200"
+    within, across = "q1_within_site", "q2_waveform_transfer"
+
+    def row(where, **keys):
+        return lambda r: mt.pick(r.transfer[where], labels=mt.HONEST, **keys)
+
+    def auc(where, **keys):
+        return lambda r: with_interval(row(where, **keys)(r), "auc")
+
+    def values(where, specs, key="auc"):
+        return lambda r: tuple(row(where, **keys)(r)[key] for keys in specs)
+
+    def gap(contrast):
+        return lambda r: with_interval(
+            row("q2_gap_to_within_site_contrasts", contrast=contrast)(r), "delta_auc")
+
+    def away(site, features, encoding):
+        other = mt.INN if site == mt.PIELACH else mt.PIELACH
+        return {"train": site, "test": other, "features": features, "encoding": encoding}
+
+    from_pielach = (away(mt.PIELACH, waveform, "raw"), away(mt.PIELACH, waveform, "site-rank"),
+                    away(mt.PIELACH, grid, "raw"))
+    from_inn = (away(mt.INN, waveform, "raw"), away(mt.INN, waveform, "site-rank"),
+                away(mt.INN, grid, "raw"))
+    return [
+        Headline(s12, "within-site waveform AUC, Pielach", (0.890, 0.806, 0.946), 3,
+                 auc(within, train=mt.PIELACH, test=mt.PIELACH, features=waveform,
+                     encoding="raw")),
+        Headline(s12, "within-site waveform AUC, Inn", (0.993, 0.990, 0.995), 3,
+                 auc(within, train=mt.INN, test=mt.INN, features=waveform, encoding="raw")),
+        Headline(s12, "Pielach->Inn AUC, raw / site-rank / grid", (0.567, 0.430, 0.647), 3,
+                 values(across, from_pielach)),
+        Headline(s12, "Inn->Pielach AUC, raw / site-rank / grid", (0.702, 0.725, 0.638), 3,
+                 values(across, from_inn)),
+        Headline(s12, "Inn->Pielach balanced accuracy, raw / site-rank / grid",
+                 (0.52, 0.57, 0.56), 2, values(across, from_inn, "balanced_accuracy")),
+        Headline(s12, "Pielach->Inn gap to within-site AUC", (0.426, 0.413, 0.443), 3,
+                 gap("within-inn waveform11 minus pielach->inn waveform11 raw")),
+        Headline(s12, "Inn->Pielach gap to within-site AUC", (0.188, 0.116, 0.266), 3,
+                 gap("within-pielach waveform11 minus inn->pielach waveform11 raw")),
+        Headline(s12, "Pielach->Inn reflectance rank AUC", (0.601, 0.486, 0.740), 3,
+                 auc("q3_reflectance_transfer", train=mt.PIELACH, test=mt.INN,
+                     features="reflectance", encoding="site-rank")),
+        Headline(s12, "echo width at half maximum (samples), Inn / Pielach", (69, 3), 0,
+                 lambda r: tuple(r.transfer["meta"]["harmonisation"]["echo_fwhm_samples"][site]
+                                 for site in (mt.INN, mt.PIELACH))),
+    ]
+
+
 def headlines() -> list[Headline]:
     return (test_headlines() + unified_headlines() + ablation_headlines()
-            + profile_headlines() + baseline_headlines())
+            + profile_headlines() + baseline_headlines() + transfer_headlines())
 
 
 def matches(recorded, regenerated, digits: int) -> bool:

@@ -90,5 +90,14 @@
 | 17 | Pielach B2a water reflectance p50, dB | -15.0 | -15.0 |
 | 17 | Pielach B2a land reflectance p50, dB | -24.0 | -24.0 |
 | 17 | Pielach B2a water calls above 260.75 m | 0.431 | 0.431 |
+| 12 | within-site waveform AUC, Pielach | 0.890, 0.806, 0.946 | 0.890, 0.806, 0.946 |
+| 12 | within-site waveform AUC, Inn | 0.993, 0.990, 0.995 | 0.993, 0.990, 0.995 |
+| 12 | Pielach->Inn AUC, raw / site-rank / grid | 0.567, 0.430, 0.647 | 0.567, 0.430, 0.647 |
+| 12 | Inn->Pielach AUC, raw / site-rank / grid | 0.702, 0.725, 0.638 | 0.702, 0.725, 0.638 |
+| 12 | Inn->Pielach balanced accuracy, raw / site-rank / grid | 0.52, 0.57, 0.56 | 0.52, 0.57, 0.56 |
+| 12 | Pielach->Inn gap to within-site AUC | 0.426, 0.413, 0.443 | 0.426, 0.413, 0.443 |
+| 12 | Inn->Pielach gap to within-site AUC | 0.188, 0.116, 0.266 | 0.188, 0.116, 0.266 |
+| 12 | Pielach->Inn reflectance rank AUC | 0.601, 0.486, 0.740 | 0.601, 0.486, 0.740 |
+| 12 | echo width at half maximum (samples), Inn / Pielach | 69, 3 | 69, 3 |
 
 - `source` is the section of context/paper_context.md (or CLAUDE.md) holding the recorded value. `python scripts/make_paper.py` fails if any row differs.
